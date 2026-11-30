@@ -1,0 +1,8 @@
+{
+  "name": "runners-passport",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A digital runner's passport: upload a race certificate, get it stamped, share your passport.",
+  "engines": { "node": ">=18" },
+  "scripts": { "dev": "MEMORY_DB=1 MOCK_SCAN=1 node dev-server.js" }
+}

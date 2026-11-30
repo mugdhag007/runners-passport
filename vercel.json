@@ -1,0 +1,32 @@
+{
+  "rewrites": [
+    {
+      "source": "/p/:id",
+      "destination": "/api/share?id=:id"
+    },
+    {
+      "source": "/e/:id",
+      "destination": "/index.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "same-origin"
+        }
+      ]
+    }
+  ],
+  "functions": {
+    "api/share.js": {
+      "includeFiles": "public/index.html"
+    }
+  }
+}
