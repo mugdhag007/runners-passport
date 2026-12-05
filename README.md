@@ -24,7 +24,7 @@ vercel.json         routes: /p/<id> → view-only, /e/<id> → edit link
 ### 1. Supabase (free): the database
 1. Create a project at [supabase.com](https://supabase.com).
 2. **SQL Editor → New query**, paste the contents of `supabase.sql`, then click **Run**.
-3. **Project Settings → API**, then copy the **Project URL** and the **service_role** key. The service_role key is secret, so never put it in code.
+3. **Project Settings → API**, then copy the **Project URL** and the **secret** key (or the legacy **service_role** key). That key is secret, so never put it in code.
 
 ### 2. Anthropic: certificate reading
 1. Create an API key at [console.anthropic.com](https://console.anthropic.com), add a little credit, and set a monthly spend limit.

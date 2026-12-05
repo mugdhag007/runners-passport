@@ -56,7 +56,7 @@ function sb(path, { method = 'GET', body, prefer, headers } = {}) {
   if (!url || !key) throw new Error('Supabase is not configured (SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY).');
   return fetch(url.replace(/\/$/, '') + '/rest/v1/' + path, {
     method,
-    headers: { apikey: key, Authorization: 'Bearer ' + key, 'Content-Type': 'application/json',
+    headers: { apikey: key, ...(key.startsWith('eyJ') ? { Authorization: 'Bearer ' + key } : {}), 'Content-Type': 'application/json',
       ...(prefer ? { Prefer: prefer } : {}), ...(headers || {}) },
     body: body === undefined ? undefined : JSON.stringify(body)
   }).then(async (r) => {
