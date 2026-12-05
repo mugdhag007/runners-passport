@@ -554,7 +554,44 @@ function shrink(file,max){return new Promise((res,rej)=>{const fr=new FileReader
 const toBlob=dataUrl=>fetch(dataUrl).then(r=>r.blob()).catch(()=>{const b=atob(dataUrl.split(',')[1]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return new Blob([a],{type:'image/jpeg'})});
 let pdfLib=null;
 function loadPdf(){if(pdfLib)return pdfLib;pdfLib=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';s.onload=()=>{try{window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';res(window.pdfjsLib)}catch(e){rej(e)}};s.onerror=rej;document.head.appendChild(s)});return pdfLib}
-async function pdfToJpeg(file){const lib=await loadPdf();const doc=await lib.getDocument({data:await file.arrayBuffer()}).promise;const page=await doc.getPage(1);const v0=page.getViewport({scale:1});const sc=Math.min(2.5,1600/Math.max(v0.width,v0.height));const vp=page.getViewport({scale:sc});const cv=document.createElement('canvas');cv.width=Math.round(vp.width);cv.height=Math.round(vp.height);const ctx=cv.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,cv.width,cv.height);await page.render({canvasContext:ctx,viewport:vp}).promise;return cv.toDataURL('image/jpeg',.82)}
+async function pdfToJpeg(file,max){const lib=await loadPdf();const doc=await lib.getDocument({data:await file.arrayBuffer()}).promise;const page=await doc.getPage(1);const v0=page.getViewport({scale:1});const sc=Math.min(3,(max||1600)/Math.max(v0.width,v0.height));const vp=page.getViewport({scale:sc});const cv=document.createElement('canvas');cv.width=Math.round(vp.width);cv.height=Math.round(vp.height);const ctx=cv.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,cv.width,cv.height);await page.render({canvasContext:ctx,viewport:vp}).promise;return cv.toDataURL('image/jpeg',.82)}
+/* Scanning mode: 'local' = free (PDF text + Tesseract OCR in the browser).
+   'claude' = /api/scan with the Claude API (needs ANTHROPIC_API_KEY with credit). */
+const SCAN_MODE='local';
+let tessLib=null;
+function loadTess(){if(tessLib)return tessLib;tessLib=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';s.onload=()=>res(window.Tesseract);s.onerror=rej;document.head.appendChild(s)});return tessLib}
+async function pdfText(file){const lib=await loadPdf();const doc=await lib.getDocument({data:await file.arrayBuffer()}).promise;const page=await doc.getPage(1);const tc=await page.getTextContent();
+ const items=tc.items.filter(i=>i.str&&i.str.trim()).map(i=>({s:i.str,x:i.transform[4],y:Math.round(i.transform[5])})).sort((a,b)=>b.y-a.y||a.x-b.x);
+ const rows=[];for(const it of items){const r=rows[rows.length-1];if(r&&Math.abs(r.y-it.y)<=3)r.s+=' '+it.s;else rows.push({y:it.y,s:it.s})}return rows.map(r=>r.s.replace(/\s+/g,' ').trim()).join('\n')}
+async function ocrText(img){const T=await loadTess();const r=await T.recognize(img,'eng');return (r&&r.data&&r.data.text)||''}
+const KNOWN_RACES=[[t=>/vedan|delhi\s*half|legacy\s*moves\s*forward/i.test(t)||(/running\s*number/i.test(t)&&/half\s*\(?\s*marathon/i.test(t)&&/\b(oct|nov)[a-z]*\b/i.test(t)),'Vedanta Delhi Half Marathon'],[t=>/world\s*10\s*k|tcs\s*world|consultancy/i.test(t)||(/bengaluru|bangalore/i.test(t)&&/open\s*10\s*k|majja/i.test(t)&&/running\s*number/i.test(t)),'TCS World 10K Bengaluru'],[t=>/tata\s*mumbai|mumbai\s*marathon/i.test(t)||(/running\s*number/i.test(t)&&/marathon/i.test(t)&&/\bjan[a-z]*\b/i.test(t)),'Tata Mumbai Marathon'],[t=>/tata\s*steel|world\s*25\s*k/i.test(t)||(/kolkata/i.test(t)&&/25\s*k/i.test(t)),'Tata Steel World 25K Kolkata'],[t=>/wipro|bengaluru\s*marathon|bangalore\s*marathon/i.test(t),'Wipro Bengaluru Marathon'],[t=>/hyderabad\s*marathon/i.test(t),'Hyderabad Marathon'],[t=>/chennai\s*marathon/i.test(t),'Chennai Marathon'],[t=>/pune\s*(international\s*)?marathon/i.test(t),'Pune International Marathon'],[t=>/new\s*delhi\s*marathon/i.test(t),'New Delhi Marathon'],[t=>/ladakh\s*marathon/i.test(t),'Ladakh Marathon'],[t=>/kaveri\s*trail/i.test(t),'Kaveri Trail Marathon'],[t=>/satara/i.test(t),'Satara Hill Half Marathon'],[t=>/vasai|virar/i.test(t),'Vasai-Virar Marathon']];
+const MONTHS='jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec';
+function parseCert(all,exact,holder){
+ const T=String(all||'').replace(/[‘’]/g,"'"),E=String(exact||'');
+ const pick=(re)=>re.exec(E)||re.exec(T);
+ const linesOf=t=>t.split('\n').map(l=>l.replace(/\s+/g,' ').trim()).filter(Boolean);
+ const L=linesOf(E||T),LA=linesOf(T);
+ let race='';for(const [ok,n] of KNOWN_RACES)if(ok(T)){race=n;break}
+ if(!race){const l=LA.find(l=>/(marathon|\b\d+\s?k\b|half|run\b|race|trail|ultra)/i.test(l)&&!/certif|rank|time|number|distance|name|categor|open|bib|congrat|sponsor|promoter/i.test(l)&&l.length>=8&&l.length<=48&&/^[A-Za-z0-9 '&.\-]+$/.test(l));
+  if(l)race=l.replace(/\b20\d\d\b/g,'').trim().toLowerCase().replace(/\b\w/g,c=>c.toUpperCase())}
+ const time=((pick(/(?:net|chip)\s*(?:finish\s*)?time\s*[:\-]?\s*(\d{1,2}:\d{2}:\d{2})/i)||pick(/timing\s*[:\-]?\s*(\d{1,2}:\d{2}:\d{2})/i)||pick(/\b(\d{1,2}:\d{2}:\d{2})\b/))||[])[1]||'';
+ const bib=(pick(/(?:bib(?:\s*(?:number|no\.?))?|running\s*number)\s*[:\-#]?\s*([A-Z]?\d{2,6})/i)||[])[1]||'';
+ let dist=(pick(/distance\s*[:\-(]*\s*:?\s*([\d.]+)\s*k/i)||[])[1]||'';
+ let cat='';const cl=L.find(l=>/(full|half)\s*marathon|open\s*10\s*k|\b\d+(\.\d+)?\s?k\b|majja|fun\s*run/i.test(l)&&l.length<34&&!/distance|world|rank|bengaluru|mumbai|delhi|kolkata/i.test(l));
+ if(cl)cat=cl.replace(/[()]/g,'').trim();
+ if(!dist&&cat){if(/full/i.test(cat))dist='42.195';else if(/half/i.test(cat))dist='21.097';else{const k=/(\d+(\.\d+)?)\s?k/i.exec(cat);if(k)dist=k[1]}}
+ if(!cat&&dist){const d=parseFloat(dist);cat=d>40?'Full Marathon':d>20?'Half Marathon':Math.round(d)+'K'}
+ const dm=pick(new RegExp('\\b\\d{1,2}(?:st|nd|rd|th)?\\s+(?:'+MONTHS+')[a-z]*,?\\s+(20[2-3]\\d)\\b','i'))||pick(new RegExp('(?:'+MONTHS+')[a-z]*\\s+\\d{1,2},?\\s+(20[2-3]\\d)\\b','i'));
+ const year=(dm&&dm[1])||((pick(/\b(20[2-3]\d)\b/)||[])[1])||String(new Date().getFullYear());
+ let name='';
+ const toks=new Set(normName(T));
+ if(holder&&normName(holder).every(t=>toks.has(t)))name=holder;
+ if(!name){const nm=pick(/\bname\s*[:\-]\s*([A-Za-z][A-Za-z .]{2,40})/i);if(nm)name=nm[1].trim()}
+ if(!name){const i=L.findIndex(l=>/running\s*number|bib/i.test(l));if(i>0&&/^[A-Za-z .]{3,40}$/.test(L[i-1])&&L[i-1].split(' ').length<=4)name=L[i-1]}
+ name=name.replace(/\s+/g,' ').trim();if(name===name.toUpperCase())name=name.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());
+ const isCert=/certif|finish|marathon|\b\d+\s?k\b|running\s*number|bib|timing/i.test(T);
+ return {is_certificate:isCert,race,category:cat,distance_km:dist||null,name,bib,time,year,problem:E.trim()?'':'Read from a photo, so double-check the details.'};
+}
 function matchPreset(race,cat,dist){
  const t=(race+' '+cat).toLowerCase(),d=parseFloat(dist)||0,pick=(n,c)=>PRESETS.find(p=>p.name===n&&p.cat===c);
  if(/tcs|world 10k/.test(t))return pick('TCS World 10K Bengaluru',d&&d<7||/majja/.test(t)?'Majja Run':'Open 10K');
@@ -591,10 +628,18 @@ function status(msg,sub,spin){sheet().innerHTML=`<div class="reading">${spin?'<s
  sheet().querySelector('#pkno').onclick=closePicker;const r=sheet().querySelector('#retry');if(r)r.onclick=openPicker}
 async function readCert(file){
  status('Reading your certificate…','This takes a few seconds.',true);
- let img;
- try{img=/pdf/i.test(file.type)||/\.pdf$/i.test(file.name)?await pdfToJpeg(file):await shrink(file,1600)}catch(e){status("Couldn't open that file",'Try a clear photo or the original PDF.');return}
+ let img,exact='';const isPdf=/pdf/i.test(file.type)||/\.pdf$/i.test(file.name);
+ try{if(isPdf){exact=await pdfText(file).catch(()=>'');img=await pdfToJpeg(file,SCAN_MODE==='local'?2800:1600)}else img=await shrink(file,SCAN_MODE==='local'?2800:1600)}catch(e){status("Couldn't open that file",'Try a clear photo or the original PDF.');return}
  readCtl=new AbortController();
  let out;
+ if(SCAN_MODE==='local'){const ctl=readCtl;
+  let text=exact;
+  if(!KNOWN_RACES.some(([ok])=>ok(exact))||!/\d{1,2}:\d{2}/.test(exact)){
+   status('Reading your certificate…','The first one takes a little longer while the reader loads.',true);
+   try{text=exact+'\n'+await ocrText(img)}catch(e){if(!exact){readCtl=null;status("Couldn't read it this time",'Check your internet and try again.');return}}}
+  if(ctl.signal.aborted)return;
+  out=parseCert(text,exact,profile.name)}
+ else
  try{const c=API.creds();const r=await fetch('/api/scan',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({image:img,id:c?c.id:''}),signal:readCtl.signal});
   out=await r.json().catch(()=>null);
   if(r.status===429){readCtl=null;status('That’s enough scanning for today','You can stamp more races tomorrow.');return}
@@ -603,7 +648,6 @@ async function readCert(file){
  catch(e){readCtl=null;if(e&&e.name==='AbortError')return;status("Couldn't read it this time",'Check your internet and try again.');return}
  readCtl=null;
  if(!out||typeof out!=='object'||out.is_certificate===false){status("That doesn't look like a race certificate",'Upload the finisher or participation certificate from your race.');return}
- if(!String(out.race||'').trim()){status('Couldn’t find the race name','Try a clearer photo or the original PDF of the certificate.');return}
  const proof=await shrink(await toBlob(img),900).catch(()=>'');
  confirmCard({race:String(out.race||'').slice(0,40),cat:String(out.category||'').slice(0,20),dist:out.distance_km!=null?String(out.distance_km).slice(0,6):'',name:String(out.name||'').slice(0,40),bib:String(out.bib||'').slice(0,10),time:String(out.time||'').slice(0,10),year:String(out.year||String(out.date||'').slice(0,4)||'').slice(0,4),problem:String(out.problem||'').slice(0,160),proof});
 }
@@ -628,7 +672,7 @@ function confirmCard(rd){
  sheet().innerHTML=`<h2 id="pkTitle">Here’s what we read</h2><p class="sub">Add or fix your time and details, then stamp it.</p>
  <div class="pvwrap" id="pv"></div><div class="badge" id="badge" role="status"></div>
  ${draft.problem?`<p class="warn">${esc(draft.problem)}</p>`:''}
- <label class="f"><span>Race · from your certificate</span><input value="${esc(draft.race)}" readonly tabindex="-1" class="locked"></label>
+ ${read.race?`<label class="f"><span>Race · from your certificate</span><input value="${esc(draft.race)}" readonly tabindex="-1" class="locked"></label>`:`<label class="f"><span>Race · we couldn’t read it, pick or type it</span><input data-d="race" list="racelist" maxlength="40" placeholder="e.g. Vedanta Delhi Half Marathon"><datalist id="racelist">${KNOWN_RACES.map(r=>`<option value="${esc(r[1])}">`).join('')}</datalist></label>`}
  <div class="g3"><label class="f"><span>Category</span><input data-d="cat" value="${esc(draft.cat)}" maxlength="20"></label><label class="f"><span>Km</span><input data-d="dist" inputmode="decimal" value="${esc(draft.dist)}" maxlength="6"></label><label class="f"><span>Year</span><input data-d="year" inputmode="numeric" value="${esc(draft.year)}" maxlength="4"></label></div>
  <label class="f"><span>Name on certificate</span><input data-d="name" value="${esc(draft.name)}" maxlength="40"></label>
  <div class="g2"><label class="f"><span>Bib</span><input data-d="bib" value="${esc(draft.bib)}" maxlength="10"></label><label class="f"><span>Finish time</span><input data-d="time" value="${esc(draft.time)}" maxlength="10"></label></div>

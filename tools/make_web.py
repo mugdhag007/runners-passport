@@ -137,6 +137,68 @@ s = s[:s_start] + ''' let out;
  catch(e){readCtl=null;if(e&&e.name==='AbortError')return;status("Couldn't read it this time",'Check your internet and try again.');return}
 ''' + s[s_end:]
 
+# ---------- free certificate reading (no API): PDF text + in-browser OCR ----------
+rep("async function pdfToJpeg(file){const lib=await loadPdf();", "async function pdfToJpeg(file,max){const lib=await loadPdf();")
+rep("const sc=Math.min(2.5,1600/Math.max(v0.width,v0.height));", "const sc=Math.min(3,(max||1600)/Math.max(v0.width,v0.height));")
+rep("function matchPreset(race,cat,dist){", r"""/* Scanning mode: 'local' = free (PDF text + Tesseract OCR in the browser).
+   'claude' = /api/scan with the Claude API (needs ANTHROPIC_API_KEY with credit). */
+const SCAN_MODE='local';
+let tessLib=null;
+function loadTess(){if(tessLib)return tessLib;tessLib=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';s.onload=()=>res(window.Tesseract);s.onerror=rej;document.head.appendChild(s)});return tessLib}
+async function pdfText(file){const lib=await loadPdf();const doc=await lib.getDocument({data:await file.arrayBuffer()}).promise;const page=await doc.getPage(1);const tc=await page.getTextContent();
+ const items=tc.items.filter(i=>i.str&&i.str.trim()).map(i=>({s:i.str,x:i.transform[4],y:Math.round(i.transform[5])})).sort((a,b)=>b.y-a.y||a.x-b.x);
+ const rows=[];for(const it of items){const r=rows[rows.length-1];if(r&&Math.abs(r.y-it.y)<=3)r.s+=' '+it.s;else rows.push({y:it.y,s:it.s})}return rows.map(r=>r.s.replace(/\s+/g,' ').trim()).join('\n')}
+async function ocrText(img){const T=await loadTess();const r=await T.recognize(img,'eng');return (r&&r.data&&r.data.text)||''}
+const KNOWN_RACES=[[t=>/vedan|delhi\s*half|legacy\s*moves\s*forward/i.test(t)||(/running\s*number/i.test(t)&&/half\s*\(?\s*marathon/i.test(t)&&/\b(oct|nov)[a-z]*\b/i.test(t)),'Vedanta Delhi Half Marathon'],[t=>/world\s*10\s*k|tcs\s*world|consultancy/i.test(t)||(/bengaluru|bangalore/i.test(t)&&/open\s*10\s*k|majja/i.test(t)&&/running\s*number/i.test(t)),'TCS World 10K Bengaluru'],[t=>/tata\s*mumbai|mumbai\s*marathon/i.test(t)||(/running\s*number/i.test(t)&&/marathon/i.test(t)&&/\bjan[a-z]*\b/i.test(t)),'Tata Mumbai Marathon'],[t=>/tata\s*steel|world\s*25\s*k/i.test(t)||(/kolkata/i.test(t)&&/25\s*k/i.test(t)),'Tata Steel World 25K Kolkata'],[t=>/wipro|bengaluru\s*marathon|bangalore\s*marathon/i.test(t),'Wipro Bengaluru Marathon'],[t=>/hyderabad\s*marathon/i.test(t),'Hyderabad Marathon'],[t=>/chennai\s*marathon/i.test(t),'Chennai Marathon'],[t=>/pune\s*(international\s*)?marathon/i.test(t),'Pune International Marathon'],[t=>/new\s*delhi\s*marathon/i.test(t),'New Delhi Marathon'],[t=>/ladakh\s*marathon/i.test(t),'Ladakh Marathon'],[t=>/kaveri\s*trail/i.test(t),'Kaveri Trail Marathon'],[t=>/satara/i.test(t),'Satara Hill Half Marathon'],[t=>/vasai|virar/i.test(t),'Vasai-Virar Marathon']];
+const MONTHS='jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec';
+function parseCert(all,exact,holder){
+ const T=String(all||'').replace(/[‘’]/g,"'"),E=String(exact||'');
+ const pick=(re)=>re.exec(E)||re.exec(T);
+ const linesOf=t=>t.split('\n').map(l=>l.replace(/\s+/g,' ').trim()).filter(Boolean);
+ const L=linesOf(E||T),LA=linesOf(T);
+ let race='';for(const [ok,n] of KNOWN_RACES)if(ok(T)){race=n;break}
+ if(!race){const l=LA.find(l=>/(marathon|\b\d+\s?k\b|half|run\b|race|trail|ultra)/i.test(l)&&!/certif|rank|time|number|distance|name|categor|open|bib|congrat|sponsor|promoter/i.test(l)&&l.length>=8&&l.length<=48&&/^[A-Za-z0-9 '&.\-]+$/.test(l));
+  if(l)race=l.replace(/\b20\d\d\b/g,'').trim().toLowerCase().replace(/\b\w/g,c=>c.toUpperCase())}
+ const time=((pick(/(?:net|chip)\s*(?:finish\s*)?time\s*[:\-]?\s*(\d{1,2}:\d{2}:\d{2})/i)||pick(/timing\s*[:\-]?\s*(\d{1,2}:\d{2}:\d{2})/i)||pick(/\b(\d{1,2}:\d{2}:\d{2})\b/))||[])[1]||'';
+ const bib=(pick(/(?:bib(?:\s*(?:number|no\.?))?|running\s*number)\s*[:\-#]?\s*([A-Z]?\d{2,6})/i)||[])[1]||'';
+ let dist=(pick(/distance\s*[:\-(]*\s*:?\s*([\d.]+)\s*k/i)||[])[1]||'';
+ let cat='';const cl=L.find(l=>/(full|half)\s*marathon|open\s*10\s*k|\b\d+(\.\d+)?\s?k\b|majja|fun\s*run/i.test(l)&&l.length<34&&!/distance|world|rank|bengaluru|mumbai|delhi|kolkata/i.test(l));
+ if(cl)cat=cl.replace(/[()]/g,'').trim();
+ if(!dist&&cat){if(/full/i.test(cat))dist='42.195';else if(/half/i.test(cat))dist='21.097';else{const k=/(\d+(\.\d+)?)\s?k/i.exec(cat);if(k)dist=k[1]}}
+ if(!cat&&dist){const d=parseFloat(dist);cat=d>40?'Full Marathon':d>20?'Half Marathon':Math.round(d)+'K'}
+ const dm=pick(new RegExp('\\b\\d{1,2}(?:st|nd|rd|th)?\\s+(?:'+MONTHS+')[a-z]*,?\\s+(20[2-3]\\d)\\b','i'))||pick(new RegExp('(?:'+MONTHS+')[a-z]*\\s+\\d{1,2},?\\s+(20[2-3]\\d)\\b','i'));
+ const year=(dm&&dm[1])||((pick(/\b(20[2-3]\d)\b/)||[])[1])||String(new Date().getFullYear());
+ let name='';
+ const toks=new Set(normName(T));
+ if(holder&&normName(holder).every(t=>toks.has(t)))name=holder;
+ if(!name){const nm=pick(/\bname\s*[:\-]\s*([A-Za-z][A-Za-z .]{2,40})/i);if(nm)name=nm[1].trim()}
+ if(!name){const i=L.findIndex(l=>/running\s*number|bib/i.test(l));if(i>0&&/^[A-Za-z .]{3,40}$/.test(L[i-1])&&L[i-1].split(' ').length<=4)name=L[i-1]}
+ name=name.replace(/\s+/g,' ').trim();if(name===name.toUpperCase())name=name.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());
+ const isCert=/certif|finish|marathon|\b\d+\s?k\b|running\s*number|bib|timing/i.test(T);
+ return {is_certificate:isCert,race,category:cat,distance_km:dist||null,name,bib,time,year,problem:E.trim()?'':'Read from a photo, so double-check the details.'};
+}
+function matchPreset(race,cat,dist){""")
+# readCert: local mode
+rep(""" let img;
+ try{img=/pdf/i.test(file.type)||/\\.pdf$/i.test(file.name)?await pdfToJpeg(file):await shrink(file,1600)}catch(e){status("Couldn't open that file",'Try a clear photo or the original PDF.');return}
+ readCtl=new AbortController();
+ let out;""", """ let img,exact='';const isPdf=/pdf/i.test(file.type)||/\\.pdf$/i.test(file.name);
+ try{if(isPdf){exact=await pdfText(file).catch(()=>'');img=await pdfToJpeg(file,SCAN_MODE==='local'?2800:1600)}else img=await shrink(file,SCAN_MODE==='local'?2800:1600)}catch(e){status("Couldn't open that file",'Try a clear photo or the original PDF.');return}
+ readCtl=new AbortController();
+ let out;
+ if(SCAN_MODE==='local'){const ctl=readCtl;
+  let text=exact;
+  if(!KNOWN_RACES.some(([ok])=>ok(exact))||!/\\d{1,2}:\\d{2}/.test(exact)){
+   status('Reading your certificate…','The first one takes a little longer while the reader loads.',true);
+   try{text=exact+'\\n'+await ocrText(img)}catch(e){if(!exact){readCtl=null;status("Couldn't read it this time",'Check your internet and try again.');return}}}
+  if(ctl.signal.aborted)return;
+  out=parseCert(text,exact,profile.name)}
+ else""")
+rep(" if(!String(out.race||'').trim()){status('Couldn’t find the race name','Try a clearer photo or the original PDF of the certificate.');return}\n", "")
+# confirm card: race locked when read, otherwise pick or type (self-reported)
+rep("""<label class="f"><span>Race · from your certificate</span><input value="${esc(draft.race)}" readonly tabindex="-1" class="locked"></label>""",
+    """${read.race?`<label class="f"><span>Race · from your certificate</span><input value="${esc(draft.race)}" readonly tabindex="-1" class="locked"></label>`:`<label class="f"><span>Race · we couldn’t read it, pick or type it</span><input data-d="race" list="racelist" maxlength="40" placeholder="e.g. Vedanta Delhi Half Marathon"><datalist id="racelist">${KNOWN_RACES.map(r=>`<option value="${esc(r[1])}">`).join('')}</datalist></label>`}""")
+
 # first save of a new stamp carries the certificate copy; then drop it locally
 rep(" if(store){try{await store.collection('data/users/'+uid).doc('r_'+sid(r.id)).set(r)}catch(e){}}\n if(pendingBuild)",
     " try{await saveRace(r,true);delete r.proof;lsSet()}catch(e){}\n if(pendingBuild)")
