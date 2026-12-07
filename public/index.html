@@ -381,6 +381,13 @@ function lsSet(){if(VIEW)return;try{localStorage.setItem(LS_KEY,JSON.stringify({
 
 /* ---------------- stamp ---------------- */
 const STYLE_INK=['#8e3b2e','#3f6f60','#34465a'];
+/* stamp colour follows the distance; the shape still rotates */
+const DIST_INK={k5:'#b0702a',k10:'#3f6f60',half:'#8e3b2e',full:'#34465a',ultra:'#5e3a6e',other:'#6b5a48'};
+function inkFor(r){let d=parseFloat(String(r.dist||r.distance||'').replace(/[^0-9.]/g,''));const c=String(r.cat||'').toLowerCase();
+ if(!d){if(/half/.test(c))d=21.1;else if(/full|marathon/.test(c))d=42.2;else{const m=c.match(/(\d+(?:\.\d+)?)\s*k/);if(m)d=+m[1]}}
+ if(d&&r.unit==='mi')d*=1.609;
+ if(!d)return DIST_INK.other;
+ return d<=7.5?DIST_INK.k5:d<=15?DIST_INK.k10:d>=18&&d<=24?DIST_INK.half:d>=38&&d<=45?DIST_INK.full:d>45?DIST_INK.ultra:DIST_INK.other}
 function fitArc(txt,r,max,ls){const arc=Math.PI*r*.86,n=Math.max(1,txt.length);let fs=Math.min(max,arc/(n*.72+n*ls/max));const l=Math.min(ls,Math.max(.5,(arc-n*.72*fs)/n));return [fs.toFixed(1),l.toFixed(1)]}
 function scallopD(cx,cy,r,n,b){let d='';for(let k=0;k<n*2;k++){const a=Math.PI*k/n,rr=k%2?r-b:r;d+=(k?'L':'M')+(cx+rr*Math.cos(a)).toFixed(1)+','+(cy+rr*Math.sin(a)).toFixed(1)}return d+'Z'}
 function perfD(x,y,w,h,step,rad){let p=`M${x},${y}`;const n=Math.floor(w/step),m=Math.floor(h/step),q=step/2-rad;for(let k=0;k<n;k++)p+=` h${q} a${rad},${rad} 0 0 0 ${2*rad},0 h${q}`;for(let k=0;k<m;k++)p+=` v${q} a${rad},${rad} 0 0 0 0,${2*rad} v${q}`;for(let k=0;k<n;k++)p+=` h-${q} a${rad},${rad} 0 0 0 -${2*rad},0 h-${q}`;for(let k=0;k<m;k++)p+=` v-${q} a${rad},${rad} 0 0 0 0,-${2*rad} v-${q}`;return p+'Z'}
@@ -390,7 +397,7 @@ function stampSVG(r,style){
  const id=sid(r.id);
  let hsh=0;for(const ch of id)hsh=(hsh*31+ch.charCodeAt(0))>>>0;
  if(style==null){if(r.style!=null&&!isNaN(+r.style))style=Math.abs(+r.style)%3;else{const i=races.findIndex(x=>sid(x.id)===id);style=(i<0?races.length:i)%3}}
- const c=STYLE_INK[style],ic=ICONS[ICONS[r.icon]?r.icon:'shoe'];
+ const c=inkFor(r),ic=ICONS[ICONS[r.icon]?r.icon:'shoe'];
  const name=String(r.name||'My race').toUpperCase().slice(0,40);
  const city=String(r.city||'').toUpperCase().slice(0,16),yr=String(r.year||r.date||'').slice(0,4);
  const dv=String(r.dist||r.distance||'').replace(/[^0-9.]/g,'').slice(0,5);
