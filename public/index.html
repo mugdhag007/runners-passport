@@ -189,6 +189,9 @@ a.cbtn{text-decoration:none}
 /* ---- picker v2: passport paper ---- */
 .sheet{background:#f7f3ec;background-image:radial-gradient(#e3dacd .9px,transparent 1px);background-size:16px 16px;border-radius:24px;padding:26px 24px 20px;width:min(460px,100%)}
 .sheet.wide{width:min(780px,100%);padding:24px}
+.sheet{position:relative}
+.pk-x{position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:50%;border:0;background:#ece5da;color:#3a3630;display:grid;place-items:center;cursor:pointer;transition:background .2s,transform .12s;z-index:2}
+.pk-x:hover{background:#e2d8ca}.pk-x:active{transform:scale(.94)}
 .pk-kick{font:700 10px 'Space Mono',monospace;letter-spacing:2px;color:#f2661d;text-transform:uppercase;margin-bottom:6px}
 .sheet h2{font-size:24px;letter-spacing:-.4px;margin-bottom:8px}
 .drop2{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;background:#fff;border:1.5px dashed #d9cdbd;border-radius:20px;padding:26px 16px 22px;margin:6px 0 12px;cursor:pointer;text-align:center;transition:border-color .2s,background .2s,transform .25s cubic-bezier(.3,1.4,.5,1)}
@@ -708,7 +711,7 @@ function openPicker(){
   <div class="kinds"><span>PDF</span><span>PHOTO</span><span>FINISHER</span><span>PARTICIPATION</span></div>
  </label>
  <div class="tip"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.2 1 2.3h6c0-1.1.4-1.8 1-2.3A7 7 0 0 0 12 2z"/></svg><span>The PDF from your race’s email reads best. Photos work too, just keep it flat and well lit.</span></div>
- <div class="pk-foot" style="justify-content:flex-end"><button type="button" class="txt" id="pkno">Cancel</button></div>`;
+ <button type="button" class="pk-x" id="pkno" aria-label="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>`;
  showVeil();
  const dz=sheet().querySelector('#drop'),inp=sheet().querySelector('#cf');
  inp.onchange=()=>inp.files[0]&&readCert(inp.files[0]);
@@ -723,7 +726,7 @@ function readingView(thumb,step){sheet().classList.remove('wide');
  sheet().innerHTML=`<div class="reading"><div class="scan">${thumb?`<img src="${thumb}" alt="">`:'<div class="ph"></div>'}<i class="beam"></i></div><h2 id="pkTitle">Reading your certificate</h2>
  <ol class="steps">${st.map((t,i)=>`<li class="${i<step?'done':i===step?'on':''}"><i>${i<step?'✓':''}</i>${t}</li>`).join('')}</ol>
  ${step>=2?'<p class="sub" style="margin-top:-4px">The first one takes a little longer while the reader loads.</p>':''}
- <div class="acts" style="justify-content:center"><button type="button" class="txt" id="pkno">Cancel</button></div></div>`;
+ </div><button type="button" class="pk-x" id="pkno" aria-label="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>`;
  sheet().querySelector('#pkno').onclick=closePicker}
 function status(msg,sub,spin){sheet().classList.remove('wide');sheet().innerHTML=`<div class="reading">${spin?'<span class="spin" aria-hidden="true"></span>':''}<h2 id="pkTitle">${esc(msg)}</h2>${sub?`<p class="sub">${esc(sub)}</p>`:''}<div class="acts" style="justify-content:center"><button type="button" class="no" id="pkno">${spin?'Cancel':'Close'}</button>${spin?'':'<button type="button" class="go" id="retry">Try another file</button>'}</div></div>`;
  sheet().querySelector('#pkno').onclick=closePicker;const r=sheet().querySelector('#retry');if(r)r.onclick=openPicker}
@@ -786,7 +789,7 @@ function confirmCard(rd){
  ${read.race?`<div class="race-h" id="pkTitle">${esc(draft.race)}</div><div class="race-sub"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Read from your certificate</div>`:`<h2 id="pkTitle" style="font-size:20px">Which race was this?</h2><p class="sub" style="margin-bottom:6px">We couldn’t read the race name. Pick it or type it. This stamp will be self-reported.</p><div class="pgrid">${pf('race','Race','w6','list="racelist" maxlength="40" placeholder="e.g. Vedanta Delhi Half Marathon"')}</div><datalist id="racelist">${KNOWN_RACES.map(r=>`<option value="${esc(r[1])}">`).join('')}</datalist>`}
  ${draft.problem?`<p class="warn">${esc(draft.problem)}</p>`:''}
  <div class="pgrid">${pf('dist','Km','w3','inputmode="decimal" maxlength="6"')}${pf('year','Year','w3','inputmode="numeric" maxlength="4"')}${pf('name','Name on certificate','w6','maxlength="40"')}${pf('bib','Bib','w3','maxlength="10" placeholder="—"')}${pf('time','Finish time','w3','maxlength="10" placeholder="hh:mm:ss"')}</div>
- <div class="pk-foot"><button type="button" class="txt" id="pkno">Cancel</button><button type="button" class="go2" id="pkgo">Stamp it</button></div></div></div>`;
+ <div class="pk-foot" style="justify-content:flex-end"><button type="button" class="go2" id="pkgo">Stamp it</button></div></div></div><button type="button" class="pk-x" id="pkno" aria-label="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>`;
  sheet().querySelectorAll('[data-d]').forEach(i=>i.addEventListener('input',()=>{draft[i.dataset.d]=i.value;render()}));
  sheet().querySelector('#pkno').onclick=closePicker;
  sheet().querySelector('#pkgo').onclick=()=>{const {p,verified}=render();if(!holder&&verified&&draft.name){profile.name=draft.name.trim();saveProfile()}
