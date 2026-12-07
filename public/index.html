@@ -254,6 +254,10 @@ a.cbtn{text-decoration:none}
 .pf input{border:0;border-bottom:1.5px dotted #cbbfae;background:transparent;padding:4px 0 6px;font:600 17px Archivo,sans-serif;color:#1b1b1d;outline:0;border-radius:0;min-width:0;width:100%}
 .pf input:focus{border-bottom:1.5px solid #f2661d}
 .pf input::placeholder{color:#c3b8a9;font-weight:500}
+.dwrap{display:flex;align-items:center;gap:8px;border-bottom:1.5px dotted #cbbfae}.dwrap:focus-within{border-bottom:1.5px solid #f2661d}.dwrap input{flex:1;border-bottom:0!important}.dwrap .unit{margin:0}
+.unit{display:flex;flex:none;background:#ece5da;border-radius:99px;padding:2px;margin-bottom:6px}
+.unit button{border:0;background:none;border-radius:99px;padding:3px 9px;font:700 11px 'Space Mono',monospace;color:#7a7368;cursor:pointer;letter-spacing:.5px}
+.unit button[aria-checked=true]{background:#fff;color:#1b1b1d;box-shadow:0 1px 2px rgba(60,40,20,.2)}
 .pf.need input{border-bottom-color:#f2661d}
 .go2{display:inline-flex;align-items:center;justify-content:center;min-height:46px;min-width:132px;border:0;border-radius:99px;padding:0 26px;background:linear-gradient(180deg,#f8793a 0%,#ef5f17 100%);color:#fff;font:700 15px Archivo,sans-serif;letter-spacing:.1px;text-shadow:0 1px 0 rgba(120,40,0,.25);cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -2px 0 rgba(150,50,0,.22),0 1px 2px rgba(150,60,10,.25),0 10px 22px -10px rgba(226,88,20,.75);transition:transform .12s,box-shadow .12s,filter .2s,opacity .2s}
 .go2:hover{filter:brightness(1.04);transform:translateY(-1px);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -2px 0 rgba(150,50,0,.22),0 2px 4px rgba(150,60,10,.25),0 14px 26px -10px rgba(226,88,20,.8)}
@@ -341,7 +345,7 @@ function ensureNames(){if(!profile.given&&!profile.surname&&profile.name){const 
 const toSec=t=>{const p=String(t||'').split(':').map(Number);if(!p.length||p.some(isNaN))return 0;return p.length===3?p[0]*3600+p[1]*60+p[2]:p.length===2?p[0]*60+p[1]:0};
 const fmtT=s=>{const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return [h,m,x].map(v=>String(v).padStart(2,'0')).join(':')};
 const CATS=[['5K',4.5,5.5],['10K',9.5,10.5],['HALF MARATHON',20.8,21.4],['FULL MARATHON',41.9,42.5]];
-function bests(){const o={};for(const [n,lo,hi] of CATS){let b=0;for(const r of races){const km=parseFloat(String(r.dist||r.distance||'').replace(/[^0-9.]/g,''));const t=toSec(r.time);if(km>=lo&&km<=hi&&t&&(!b||t<b))b=t}o[n]=b?fmtT(b):'—'}return o}
+function bests(){const o={};for(const [n,lo,hi] of CATS){let b=0;for(const r of races){const km=parseFloat(String(r.dist||r.distance||'').replace(/[^0-9.]/g,''))*(r.unit==='mi'?1.609:1);const t=toSec(r.time);if(km>=lo&&km<=hi&&t&&(!b||t<b))b=t}o[n]=b?fmtT(b):'—'}return o}
 let races=[];
 /* ---------------- web storage: no login ----------------
    A passport is created on the server the first time you save anything.
@@ -397,7 +401,7 @@ function stampSVG(r,style){
   inner=`
   <text x="120" y="${l2?(78-15/ns).toFixed(1):68}" text-anchor="middle" fill="${c}" stroke="none" ${F} font-size="${fs1}" letter-spacing="1">${esc(l1)}</text>${l2?`<text x="120" y="78" text-anchor="middle" fill="${c}" stroke="none" ${F} font-size="${fs1}" letter-spacing="1">${esc(l2)}</text>`:''}
   <path d="${style===1?'M48 90h144M48 186h144':'M60 90h120M66 186h108'}" stroke-width="1.5"/>
-  ${(()=>{const sc=style===1?1:style===0?.86:.82,nfs=40/sc;return `<text x="120" y="152" text-anchor="middle" fill="${c}" stroke="none" ${F} font-size="${nfs.toFixed(1)}" letter-spacing="-1">${dv?esc(dv):'★'}${dv?`<tspan font-size="${(13/sc).toFixed(1)}" letter-spacing="0" dx="4" dy="${(-nfs*.46).toFixed(1)}">KM</tspan>`:''}</text>`})()}
+  ${(()=>{const sc=style===1?1:style===0?.86:.82,nfs=40/sc;return `<text x="120" y="152" text-anchor="middle" fill="${c}" stroke="none" ${F} font-size="${nfs.toFixed(1)}" letter-spacing="-1">${dv?esc(dv):'★'}${dv?`<tspan font-size="${(13/sc).toFixed(1)}" letter-spacing="0" dx="4" dy="${(-nfs*.46).toFixed(1)}">${r.unit==='mi'?'MI':'KM'}</tspan>`:''}</text>`})()}
   <text x="120" y="176" text-anchor="middle" fill="${c}" stroke="none" ${F} font-size="10" letter-spacing="3">FINISHER</text>
   <text x="120" y="201" text-anchor="middle" fill="${c}" stroke="none" ${F} font-size="11" letter-spacing="2.5">${esc(bottom)}</text>`;
  }
@@ -481,7 +485,7 @@ function pDetails(r,pn){
  <div style="position:absolute;left:34px;right:32px;top:46px;display:flex;flex-direction:column;gap:8px">
   <div style="display:flex;justify-content:space-between;gap:10px;font-size:10px;letter-spacing:1.5px;color:#7a7368;margin:6px 0 8px"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${r?esc(String(r.name).toUpperCase()):'NEXT RACE'}</span><span>${r?esc(r.year):''}</span></div>
   <div style="display:grid;grid-template-columns:minmax(0,1fr);gap:18px">
-   ${f('distance','Distance')}${f('pace','Pace','<span style="font-size:12px;color:#7a7368;flex:none">/km</span>')}${f('time','Finish time')}${f('bib','Bib no.')}
+   ${f('distance','Distance')}${f('pace','Pace','<span style="font-size:12px;color:#7a7368;flex:none">/'+(r&&r.unit==='mi'?'mi':'km')+'</span>')}${f('time','Finish time')}${f('bib','Bib no.')}
   </div>
   <div style="font-size:13px;margin-top:22px">This race felt like:<div class="felt"><i></i><i></i><i></i><i></i><textarea ${dis} data-k="${k}:felt" maxlength="200" spellcheck="false" aria-label="This race felt like">${esc(r&&r.felt)}</textarea></div></div>
  </div>
@@ -668,11 +672,12 @@ function parseCert(all,exact,holder){
   if(l)race=l.replace(/\b20\d\d\b/g,'').trim().toLowerCase().replace(/\b\w/g,c=>c.toUpperCase())}
  const time=((pick(/(?:net|chip)\s*(?:finish\s*)?time\s*[:\-]?\s*(\d{1,2}:\d{2}:\d{2})/i)||pick(/timing\s*[:\-]?\s*(\d{1,2}:\d{2}:\d{2})/i)||pick(/\b(\d{1,2}:\d{2}:\d{2})\b/))||[])[1]||'';
  const bib=(pick(/(?:bib(?:\s*(?:number|no\.?))?|running\s*number)\s*[:\-#]?\s*([A-Z]?\d{2,6})/i)||[])[1]||'';
- let dist=(pick(/distance\s*[:\-(]*\s*:?\s*([\d.]+)\s*k/i)||[])[1]||'';
+ const dm0=pick(/distance\s*[:\-(]*\s*:?\s*([\d.]+)\s*(km|k|miles?|mi)\b/i)||pick(/\b(\d{1,2}(?:\.\d{1,3})?)\s*(miles?|mi)\b/i);
+ let dist=dm0?dm0[1]:'',unit=dm0&&/^mi/i.test(dm0[2])?'mi':(!dm0&&/\bmiles?\b/i.test(E+' '+T)&&!/\bkms?\b|\d\s?k\b/i.test(E+' '+T)?'mi':'km');
  let cat='';const cl=L.find(l=>/(full|half)\s*marathon|open\s*10\s*k|\b\d+(\.\d+)?\s?k\b|majja|fun\s*run/i.test(l)&&l.length<34&&!/distance|world|rank|bengaluru|mumbai|delhi|kolkata/i.test(l));
- if(cl)cat=cl.replace(/[()]/g,'').trim();
- if(!dist&&cat){if(/full/i.test(cat))dist='42.195';else if(/half/i.test(cat))dist='21.097';else{const k=/(\d+(\.\d+)?)\s?k/i.exec(cat);if(k)dist=k[1]}}
- if(!cat&&dist){const d=parseFloat(dist);cat=d>40?'Full Marathon':d>20?'Half Marathon':Math.round(d)+'K'}
+ if(cl)cat=cl.replace(/[()]/g,'').replace(/\s+[\d.]+\s*(miles?|mi)\b/i,'').trim();
+ if(!dist&&cat){if(/full/i.test(cat))dist=unit==='mi'?'26.2':'42.195';else if(/half/i.test(cat))dist=unit==='mi'?'13.1':'21.097';else{const k=/(\d+(\.\d+)?)\s?k/i.exec(cat);if(k)dist=k[1]}}
+ if(!cat&&dist){const d=parseFloat(dist)*(unit==='mi'?1.609:1);cat=d>40?'Full Marathon':d>20?'Half Marathon':unit==='mi'?(+parseFloat(dist).toFixed(1))+' Mile':Math.round(d)+'K'}
  const dm=pick(new RegExp('\\b\\d{1,2}(?:st|nd|rd|th)?\\s+(?:'+MONTHS+')[a-z]*,?\\s+(20[2-3]\\d)\\b','i'))||pick(new RegExp('(?:'+MONTHS+')[a-z]*\\s+\\d{1,2},?\\s+(20[2-3]\\d)\\b','i'));
  const year=(dm&&dm[1])||((pick(/\b(20[2-3]\d)\b/)||[])[1])||String(new Date().getFullYear());
  let name='';
@@ -682,7 +687,7 @@ function parseCert(all,exact,holder){
  if(!name){const i=L.findIndex(l=>/running\s*number|bib/i.test(l));if(i>0&&/^[A-Za-z .]{3,40}$/.test(L[i-1])&&L[i-1].split(' ').length<=4)name=L[i-1]}
  name=name.replace(/\s+/g,' ').trim();if(name===name.toUpperCase())name=name.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());
  const isCert=/certif|finish|marathon|\b\d+\s?k\b|running\s*number|bib|timing/i.test(T);
- return {is_certificate:isCert,race,category:cat,distance_km:dist||null,name,bib,time,year,problem:E.trim()?'':'Read from a photo, so double-check the details.'};
+ return {is_certificate:isCert,race,category:cat,distance_km:dist||null,unit,name,bib,time,year,problem:E.trim()?'':'Read from a photo, so double-check the details.'};
 }
 function matchPreset(race,cat,dist){
  const t=(race+' '+cat).toLowerCase(),d=parseFloat(dist)||0,pick=(n,c)=>PRESETS.find(p=>p.name===n&&p.cat===c);
@@ -757,7 +762,7 @@ async function readCert(file){
  const rd0={race:String(out.race||'').slice(0,40),cat:String(out.category||'').slice(0,20),year:String(out.year||String(out.date||'').slice(0,4)||'').slice(0,4),bib:String(out.bib||'').slice(0,10)};
  const dupe=rd0.race&&findDup(rd0);if(dupe){showExisting(dupe);return}
  const proof=await shrink(await toBlob(img),900).catch(()=>'');
- confirmCard({race:String(out.race||'').slice(0,40),cat:String(out.category||'').slice(0,20),dist:out.distance_km!=null?String(out.distance_km).slice(0,6):'',name:String(out.name||'').slice(0,40),bib:String(out.bib||'').slice(0,10),time:String(out.time||'').slice(0,10),year:String(out.year||String(out.date||'').slice(0,4)||'').slice(0,4),problem:String(out.problem||'').slice(0,160),proof});
+ confirmCard({race:String(out.race||'').slice(0,40),cat:String(out.category||'').slice(0,20),dist:out.distance_km!=null?String(out.distance_km).slice(0,6):'',unit:out.unit==='mi'?'mi':'km',name:String(out.name||'').slice(0,40),bib:String(out.bib||'').slice(0,10),time:String(out.time||'').slice(0,10),year:String(out.year||String(out.date||'').slice(0,4)||'').slice(0,4),problem:String(out.problem||'').slice(0,160),proof});
 }
 function findDup(d){return races.find(r=>String(r.year||'')===String(d.year)&&String(r.name||'').toLowerCase()===String(d.race).toLowerCase()&&(d.bib?String(r.bib||'')===String(d.bib):String(r.cat||'').toLowerCase()===String(d.cat).toLowerCase()))}
 function flipTo(t,done){t=Math.max(0,Math.min(N()-1,t));const step=()=>{if(cur<t){flipFwd();setTimeout(step,140)}else if(cur>t){flipBack();setTimeout(step,140)}else{if(phone){focus=t===0?'R':'L';camTarget();kick()}done&&setTimeout(done,500)}};step()}
@@ -768,7 +773,7 @@ function confirmCard(rd){
  const holder=profile.name;
  const render=()=>{
   const p=matchPreset(draft.race,draft.cat,draft.dist)||{icon:'shoe',ink:0,code:'RUN',course:''};
-  const prev={id:'preview',name:draft.race||'Race',cat:draft.cat,dist:draft.dist,year:draft.year,icon:p.icon,ink:p.ink,rot:-6};
+  const prev={id:'preview',name:draft.race||'Race',cat:draft.cat,dist:draft.dist,unit:draft.unit,year:draft.year,icon:p.icon,ink:p.ink,rot:-6};
   const edited=['race','name','bib'].some(k=>String(draft[k]).trim()!==String(read[k]).trim());
   const nm=holder?nameMatches(holder,draft.name):null;
   const verified=!edited&&(nm===true||(!holder&&draft.name));
@@ -789,12 +794,13 @@ function confirmCard(rd){
  <div class="cf-right"><div class="pk-kick">From your certificate</div>
  ${read.race?`<div class="race-h" id="pkTitle">${esc(draft.race)}</div>`:`<h2 id="pkTitle" style="font-size:20px">Which race was this?</h2><p class="sub" style="margin-bottom:6px">We couldn’t read the race name. Pick it or type it. This stamp will be self-reported.</p><div class="pgrid">${pf('race','Race','w6','list="racelist" maxlength="40" placeholder="e.g. Vedanta Delhi Half Marathon"')}</div><datalist id="racelist">${KNOWN_RACES.map(r=>`<option value="${esc(r[1])}">`).join('')}</datalist>`}
  ${draft.problem?`<p class="warn">${esc(draft.problem)}</p>`:''}
- <div class="pgrid">${pf('name','Name on certificate','w6','maxlength="40"')}${pf('cat','Category','','maxlength="20"')}${pf('dist','Km','','inputmode="decimal" maxlength="6"')}${pf('year','Year','','inputmode="numeric" maxlength="4"')}${pf('bib','Bib','w3','maxlength="10" placeholder="—"')}${pf('time','Finish time','w3','maxlength="10" placeholder="hh:mm:ss"')}</div>
+ <div class="pgrid">${pf('name','Name on certificate','w3','maxlength="40"')}${pf('cat','Category','w3','maxlength="20"')}<label class="pf w3"><span>Distance</span><div class="dwrap"><input data-d="dist" inputmode="decimal" maxlength="6" value="${esc(draft.dist||'')}"><div class="unit" role="radiogroup" aria-label="Unit">${['km','mi'].map(u=>`<button type="button" role="radio" data-u="${u}" aria-checked="${(draft.unit||'km')===u}">${u}</button>`).join('')}</div></div></label>${pf('year','Year','w3','inputmode="numeric" maxlength="4"')}${pf('bib','Bib','w3','maxlength="10" placeholder="—"')}${pf('time','Finish time','w3','maxlength="10" placeholder="hh:mm:ss"')}</div>
  <div class="pk-foot" style="justify-content:flex-end;border-top:0"><button type="button" class="go2" id="pkgo">Stamp it</button></div></div></div><button type="button" class="pk-x" id="pkno" aria-label="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>`;
  sheet().querySelectorAll('[data-d]').forEach(i=>i.addEventListener('input',()=>{draft[i.dataset.d]=i.value;render()}));
+ sheet().querySelectorAll('[data-u]').forEach(b=>b.onclick=e=>{e.preventDefault();draft.unit=b.dataset.u;sheet().querySelectorAll('[data-u]').forEach(x=>x.setAttribute('aria-checked',String(x===b)));render()});
  sheet().querySelector('#pkno').onclick=closePicker;
  sheet().querySelector('#pkgo').onclick=()=>{const {p,verified}=render();if(!holder&&verified&&draft.name){profile.name=draft.name.trim();saveProfile()}
-  addRace({name:draft.race.trim(),cat:draft.cat.trim(),dist:draft.dist.replace(/[^0-9.]/g,''),year:draft.year,city:p.city||'',code:p.code||'RUN',icon:p.icon,ink:p.ink,course:p.course||'',verified,proof:draft.proof||'',distance:draft.dist?draft.dist.replace(/[^0-9.]/g,'')+' km':'',time:draft.time.trim(),bib:draft.bib.trim(),pace:paceOf(draft.time,draft.dist)})};
+  addRace({name:draft.race.trim(),cat:draft.cat.trim(),dist:draft.dist.replace(/[^0-9.]/g,''),year:draft.year,city:p.city||'',code:p.code||'RUN',icon:p.icon,ink:p.ink,course:p.course||'',verified,proof:draft.proof||'',unit:draft.unit||'km',distance:draft.dist?draft.dist.replace(/[^0-9.]/g,'')+' '+(draft.unit||'km'):'',time:draft.time.trim(),bib:draft.bib.trim(),pace:paceOf(draft.time,draft.dist)})};
  render();
 }
 function manualForm(pre,note){

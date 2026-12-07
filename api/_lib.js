@@ -40,7 +40,7 @@ function cleanProfile(p) {
 function cleanRace(r) {
   if (!r || typeof r !== 'object') return null;
   const keep = ['id', 'name', 'cat', 'dist', 'distance', 'year', 'city', 'code', 'icon', 'ink', 'course', 'verified',
-    'time', 'bib', 'pace', 'felt', 'rot', 'inkA', 'inkLo', 'style', 'created'];
+    'time', 'bib', 'pace', 'unit', 'felt', 'rot', 'inkA', 'inkLo', 'style', 'created'];
   const out = {};
   for (const k of keep) if (r[k] !== undefined) out[k] = typeof r[k] === 'string' ? r[k].slice(0, k === 'felt' ? 400 : 80) : r[k];
   if (JSON.stringify(out).length > 6000) return null;
