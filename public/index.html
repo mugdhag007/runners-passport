@@ -185,6 +185,85 @@ span.dv{color:#8f857a;font-weight:500;cursor:default}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 a.cbtn{text-decoration:none}
 @media (max-width:719px){.viewtag{display:none!important}}
+
+/* ---- picker v2: passport paper ---- */
+.sheet{background:#f7f3ec;background-image:radial-gradient(#e3dacd .9px,transparent 1px);background-size:16px 16px;border-radius:24px;padding:26px 24px 20px;width:min(460px,100%)}
+.sheet.wide{width:min(780px,100%);padding:24px}
+.pk-kick{font:700 10px 'Space Mono',monospace;letter-spacing:2px;color:#f2661d;text-transform:uppercase;margin-bottom:6px}
+.sheet h2{font-size:24px;letter-spacing:-.4px}
+.drop2{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;background:#fff;border:1.5px dashed #d9cdbd;border-radius:20px;padding:26px 16px 22px;margin:6px 0 12px;cursor:pointer;text-align:center;transition:border-color .2s,background .2s,transform .25s cubic-bezier(.3,1.4,.5,1)}
+.drop2 input{position:absolute;opacity:0;width:1px;height:1px}
+.drop2:hover,.drop2:focus-within{border-color:#f2661d}
+.drop2.over{border-color:#f2661d;background:#fff7f1;transform:scale(1.015)}
+.drop2 b{font:800 17px Archivo,sans-serif;color:#1b1b1d}
+.drop2 small{font:12px 'Space Mono',monospace;color:#8b8277;letter-spacing:.2px}
+.browse{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 16px;border-radius:99px;background:#0f0f10;color:#fff;font:700 13px Archivo,sans-serif;margin:2px 0 4px;transition:transform .15s}
+.drop2:active .browse{transform:scale(.97)}
+.docs{position:relative;width:132px;height:96px;margin-bottom:4px}
+.docs .pp{position:absolute;top:6px;width:66px;height:86px;background:#fff;border-radius:6px;box-shadow:0 10px 20px -12px rgba(60,40,20,.45),0 0 0 1px #ece4d8;transition:transform .45s cubic-bezier(.3,1.4,.5,1)}
+.docs .pp i{position:absolute;left:10px;height:4px;border-radius:2px;background:#ece4d8}
+.docs .pp i:nth-child(1){top:14px;width:30px;background:#f2661d;opacity:.8}.docs .pp i:nth-child(2){top:26px;width:46px}.docs .pp i:nth-child(3){top:35px;width:38px}.docs .pp i:nth-child(4){top:62px;width:24px}
+.docs .pp.a{left:8px;transform:rotate(-10deg)}
+.docs .pp.b{left:58px;transform:rotate(8deg)}
+.docs .pp.b::after{content:'';position:absolute;right:8px;bottom:9px;width:24px;height:24px;border-radius:50%;border:2px dashed #3f6f60;opacity:.75}
+.drop2:hover .pp.a,.drop2.over .pp.a{transform:rotate(-16deg) translate(-6px,-4px)}
+.drop2:hover .pp.b,.drop2.over .pp.b{transform:rotate(13deg) translate(6px,-6px)}
+.kinds{display:flex;gap:6px;justify-content:center;margin-top:2px}
+.kinds span{font:700 10px 'Space Mono',monospace;letter-spacing:1px;color:#6f685f;background:#f4f0e8;border-radius:99px;padding:5px 9px}
+.tip{display:flex;gap:8px;align-items:flex-start;font:12.5px/1.5 Archivo,sans-serif;color:#6f685f;margin:0 2px 14px}
+.tip svg{flex:none;margin-top:2px;color:#f2661d}
+.pk-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px dashed #ddd2c3;padding-top:14px;margin-top:4px}
+.pk-foot small{font:11px/1.5 'Space Mono',monospace;color:#8b8277}
+.txt{background:none;border:0;font:700 14px Archivo,sans-serif;color:#3a3630;cursor:pointer;min-height:44px;padding:0 6px}
+.txt:hover{color:#f2661d}
+/* reading */
+.scan{position:relative;width:150px;height:190px;margin:4px auto 16px;border-radius:10px;overflow:hidden;background:#fff;box-shadow:0 18px 30px -18px rgba(60,40,20,.5),0 0 0 1px #ece4d8;transform:rotate(-2deg)}
+.scan img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.scan .ph{position:absolute;inset:0;background:linear-gradient(90deg,#f4efe7,#fff,#f4efe7);background-size:200% 100%;animation:shim 1.2s linear infinite}
+@keyframes shim{to{background-position:-200% 0}}
+.scan .beam{position:absolute;left:0;right:0;height:46px;top:-46px;background:linear-gradient(180deg,rgba(242,102,29,0),rgba(242,102,29,.22) 70%,#f2661d 72%,rgba(242,102,29,0) 74%);animation:beam 1.6s cubic-bezier(.45,0,.55,1) infinite}
+@keyframes beam{to{top:100%}}
+.steps{list-style:none;padding:0;margin:0 auto 14px;max-width:260px;font:12.5px 'Space Mono',monospace;color:#a39a8e}
+.steps li{display:flex;align-items:center;gap:10px;padding:5px 0}
+.steps li i{flex:none;width:16px;height:16px;border-radius:50%;border:1.5px solid #d9cdbd;display:grid;place-items:center;font-style:normal;font-size:10px}
+.steps li.on{color:#1b1b1d}.steps li.on i{border-color:#f2661d;border-top-color:transparent;animation:sp .8s linear infinite}
+.steps li.done{color:#3f6f60}.steps li.done i{background:#3f6f60;border-color:#3f6f60;color:#fff}
+.reading h2{margin-bottom:10px}
+/* confirm */
+.cf{display:grid;grid-template-columns:300px minmax(0,1fr);gap:22px;align-items:start}
+.cf-left{position:sticky;top:0}
+.cf-paper{position:relative;height:300px;border-radius:18px;background:#f1ebe1;overflow:hidden;box-shadow:inset 0 0 0 1px #e6dccd}
+.cf-cert{position:absolute;left:18px;top:22px;width:150px;border-radius:6px;transform:rotate(-7deg);box-shadow:0 12px 24px -14px rgba(60,40,20,.55);opacity:.92}
+.cf-paper #pv{position:absolute;right:-6px;bottom:-8px;width:220px;height:220px;display:grid;place-items:center}
+.cf-paper #pv svg{width:210px;height:210px;mix-blend-mode:multiply;filter:drop-shadow(0 0 0 transparent)}
+.seal{display:flex;gap:10px;align-items:center;margin-top:12px;padding:10px 12px;border-radius:14px;font:13px/1.35 Archivo,sans-serif}
+.seal i{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:900}
+.seal b{display:block;font-size:14px}
+.seal.ok{background:#e7f2ec;color:#17603f}.seal.ok i{background:#17603f;color:#fff}
+.seal.self{background:#f6ecdf;color:#7a5a2e}.seal.self i{background:#d8b98d;color:#fff}
+.race-h{font:800 26px/1.1 Archivo,sans-serif;letter-spacing:-.4px;color:#1b1b1d;margin:2px 0 4px}
+.race-sub{display:flex;align-items:center;gap:6px;font:11px 'Space Mono',monospace;color:#8b8277;margin-bottom:14px}
+.pgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px 14px;margin-bottom:6px}
+.pf{display:flex;flex-direction:column;gap:2px;grid-column:span 2;padding:6px 0}
+.pf.w3{grid-column:span 3}.pf.w6{grid-column:span 6}
+.pf span{font:700 9.5px 'Space Mono',monospace;letter-spacing:1.4px;color:#8b8277;text-transform:uppercase}
+.pf input{border:0;border-bottom:1.5px dotted #cbbfae;background:transparent;padding:4px 0 6px;font:600 17px Archivo,sans-serif;color:#1b1b1d;outline:0;border-radius:0;min-width:0;width:100%}
+.pf input:focus{border-bottom:1.5px solid #f2661d}
+.pf input::placeholder{color:#c3b8a9;font-weight:500}
+.pf.need input{border-bottom-color:#f2661d}
+.go2{display:inline-flex;align-items:center;gap:8px;min-height:48px;border:0;border-radius:99px;padding:0 22px;background:#f2661d;color:#fff;font:800 15px Archivo,sans-serif;cursor:pointer;box-shadow:0 10px 20px -10px rgba(242,102,29,.7);transition:transform .12s,opacity .2s}
+.go2:active{transform:scale(.97)}.go2:disabled{opacity:.4;cursor:default;box-shadow:none}
+@media (max-width:719px){.cf{grid-template-columns:1fr}.cf-left{position:static}.cf-paper{height:230px}.cf-cert{width:118px}.cf-paper #pv{width:180px;height:180px}.cf-paper #pv svg{width:172px;height:172px}.race-h{font-size:22px}.sheet.wide{padding:20px 18px}}
+/* duplicate highlight + save-link card */
+.slot.hl .stamp{animation:hl 1.4s cubic-bezier(.3,1.5,.5,1) 2}
+@keyframes hl{0%,100%{transform:scale(1)}40%{transform:scale(1.09) rotate(-2deg)}}
+.keep{position:fixed;left:50%;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 16px);transform:translate(-50%,20px);width:min(420px,calc(100vw - 28px));background:#0f0f10;color:#fff;border-radius:18px;padding:14px 14px 12px 16px;z-index:60;opacity:0;pointer-events:none;transition:opacity .3s,transform .45s cubic-bezier(.3,1.4,.5,1);box-shadow:0 24px 50px -20px rgba(0,0,0,.6)}
+.keep.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.keep b{display:block;font:800 15px Archivo,sans-serif;margin-bottom:3px}
+.keep p{margin:0 0 10px;font:12.5px/1.5 Archivo,sans-serif;color:#c9c3ba}
+.keep .kb{display:flex;gap:8px;flex-wrap:wrap}
+.keep button,.keep a{height:34px;padding:0 13px;border-radius:99px;border:0;font:700 12px Archivo,sans-serif;cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
+.keep .k1{background:#f2661d;color:#fff}.keep .k2{background:#2a2a2c;color:#fff}.keep .k3{background:none;color:#9a948b;margin-left:auto}
 @media (prefers-reduced-motion:reduce){.slam,.thud{animation:none}.veil,.sheet{transition:none}}
 </style>
 </head>
@@ -212,6 +291,7 @@ a.cbtn{text-decoration:none}
  <div class="row2"><button class="sbtn ghost" id="editcopy">Copy edit link</button></div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="keep" id="keep" role="dialog" aria-label="Keep your passport safe"><b>Keep your passport safe</b><p>Your passport lives in this browser. Save your private link so you can open it again on any phone or browser.</p><div class="kb"><button class="k1" id="keepcopy">Copy my link</button><a class="k2" id="keepmail" href="#">Email it to me</a><button class="k3" id="keepx">Later</button></div></div>
 <div class="about" id="about" role="dialog" aria-label="About the Runner's Passport">
  <h2>Why a runner's passport?</h2>
  <p>At big city races you can get a little passport stamped at the finish. But after 21K, the stamp queue is sooo long that I never got mine. 🥲</p>
@@ -404,6 +484,7 @@ function pDetails(r,pn){
 /* ---------------- book engine ---------------- */
 const book=$('#book'),cam=$('#cam'),stage=$('#stage');
 let leaves=[],cur=0,W=340,H=476,phone=false,focus='R';
+Object.defineProperty(window,'rpCur',{get:()=>cur});
 const camS={x:0,v:0,t:0};
 const K=230,D=27;
 function build(){
@@ -496,6 +577,10 @@ function endDrag(e){
  if(!g)return;const gg=g;g=null;
  const h=gg.hist,a=h[0],b=h[h.length-1],vx=(b[0]-a[0])/Math.max(1,b[1]-a[1]);
  if(!gg.mode){
+  const moved=Math.hypot(e.clientX-gg.x0,e.clientY-gg.y0);
+  if(performance.now()-gg.t0<350&&moved<8&&!(e.target.closest&&e.target.closest('[data-slot="new"],.rm,.photo,a,.slot'))){
+   if(phone){if(e.clientX>innerWidth/2)next();else prev()}
+   else{const r=book.getBoundingClientRect();if(e.clientX>r.left+r.width/2)flipFwd();else flipBack()}}
   return}
  if(gg.mode==='fwd'||gg.mode==='back'){
   const l=gg.leaf;l.drag=false;const p=gg.mode==='fwd'?-l.a/180:1+l.a/180;l.v=vx*120;
@@ -612,9 +697,16 @@ $('#veil').addEventListener('click',e=>{if(e.target.id==='veil')closePicker()});
 $('#veil').addEventListener('keydown',e=>{if(e.key==='Escape')closePicker()});
 function openPicker(){
  lastFocus=document.activeElement;
- sheet().innerHTML=`<h2 id="pkTitle">Add a stamp</h2><p class="sub">Upload your race certificate, finisher or participation. We'll read it and stamp your passport.</p>
- <label class="drop" id="drop"><input type="file" id="cf" accept="application/pdf,image/jpeg,image/png,image/webp"><span class="dz-icon" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 18v-6M9.5 14.5 12 12l2.5 2.5"/></svg></span><b>Upload certificate</b><small>Finisher or participation · PDF or photo</small></label>
- <p class="sub" style="margin:-4px 0 14px;font-size:12.5px">Every stamp starts with a certificate. That's how we know you ran it.</p><div class="acts"><button type="button" class="no" id="pkno">Cancel</button></div>`;
+ sheet().classList.remove('wide');
+ sheet().innerHTML=`<div class="pk-kick">New stamp · ${String(races.length+1).padStart(2,'0')}</div><h2 id="pkTitle">Add a race</h2><p class="sub">Upload the certificate from your race. We’ll read it and stamp your passport.</p>
+ <label class="drop2" id="drop"><input type="file" id="cf" accept="application/pdf,image/jpeg,image/png,image/webp">
+  <div class="docs" aria-hidden="true"><div class="pp a"><i></i><i></i><i></i><i></i></div><div class="pp b"><i></i><i></i><i></i><i></i></div></div>
+  <b>Drop your certificate here</b>
+  <span class="browse"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>Choose file</span>
+  <div class="kinds"><span>PDF</span><span>PHOTO</span><span>FINISHER</span><span>PARTICIPATION</span></div>
+ </label>
+ <div class="tip"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.2 1 2.3h6c0-1.1.4-1.8 1-2.3A7 7 0 0 0 12 2z"/></svg><span>The PDF from your race’s email reads best. Photos work too, just keep it flat and well lit.</span></div>
+ <div class="pk-foot"><small>Every stamp starts with a certificate.<br>That’s how we know you ran it.</small><button type="button" class="txt" id="pkno">Cancel</button></div>`;
  showVeil();
  const dz=sheet().querySelector('#drop'),inp=sheet().querySelector('#cf');
  inp.onchange=()=>inp.files[0]&&readCert(inp.files[0]);
@@ -624,18 +716,26 @@ function openPicker(){
  sheet().querySelector('#pkno').onclick=closePicker;
  setTimeout(()=>inp.focus(),60);
 }
-function status(msg,sub,spin){sheet().innerHTML=`<div class="reading">${spin?'<span class="spin" aria-hidden="true"></span>':''}<h2 id="pkTitle">${esc(msg)}</h2>${sub?`<p class="sub">${esc(sub)}</p>`:''}<div class="acts" style="justify-content:center"><button type="button" class="no" id="pkno">${spin?'Cancel':'Close'}</button>${spin?'':'<button type="button" class="go" id="retry">Try another file</button>'}</div></div>`;
+function readingView(thumb,step){sheet().classList.remove('wide');
+ const st=['Opening your certificate','Reading the text','Finding your race and time'];
+ sheet().innerHTML=`<div class="reading"><div class="scan">${thumb?`<img src="${thumb}" alt="">`:'<div class="ph"></div>'}<i class="beam"></i></div><h2 id="pkTitle">Reading your certificate</h2>
+ <ol class="steps">${st.map((t,i)=>`<li class="${i<step?'done':i===step?'on':''}"><i>${i<step?'✓':''}</i>${t}</li>`).join('')}</ol>
+ ${step>=2?'<p class="sub" style="margin-top:-4px">The first one takes a little longer while the reader loads.</p>':''}
+ <div class="acts" style="justify-content:center"><button type="button" class="txt" id="pkno">Cancel</button></div></div>`;
+ sheet().querySelector('#pkno').onclick=closePicker}
+function status(msg,sub,spin){sheet().classList.remove('wide');sheet().innerHTML=`<div class="reading">${spin?'<span class="spin" aria-hidden="true"></span>':''}<h2 id="pkTitle">${esc(msg)}</h2>${sub?`<p class="sub">${esc(sub)}</p>`:''}<div class="acts" style="justify-content:center"><button type="button" class="no" id="pkno">${spin?'Cancel':'Close'}</button>${spin?'':'<button type="button" class="go" id="retry">Try another file</button>'}</div></div>`;
  sheet().querySelector('#pkno').onclick=closePicker;const r=sheet().querySelector('#retry');if(r)r.onclick=openPicker}
 async function readCert(file){
- status('Reading your certificate…','This takes a few seconds.',true);
+ readingView('',0);
  let img,exact='';const isPdf=/pdf/i.test(file.type)||/\.pdf$/i.test(file.name);
  try{if(isPdf){exact=await pdfText(file).catch(()=>'');img=await pdfToJpeg(file,SCAN_MODE==='local'?2800:1600)}else img=await shrink(file,SCAN_MODE==='local'?2800:1600)}catch(e){status("Couldn't open that file",'Try a clear photo or the original PDF.');return}
  readCtl=new AbortController();
  let out;
  if(SCAN_MODE==='local'){const ctl=readCtl;
   let text=exact;
+  readingView(img,1);await new Promise(r=>setTimeout(r,350));
   if(!KNOWN_RACES.some(([ok])=>ok(exact))||!/\d{1,2}:\d{2}/.test(exact)){
-   status('Reading your certificate…','The first one takes a little longer while the reader loads.',true);
+   readingView(img,2);
    try{text=exact+'\n'+await ocrText(img)}catch(e){if(!exact){readCtl=null;status("Couldn't read it this time",'Check your internet and try again.');return}}}
   if(ctl.signal.aborted)return;
   out=parseCert(text,exact,profile.name)}
@@ -648,9 +748,15 @@ async function readCert(file){
  catch(e){readCtl=null;if(e&&e.name==='AbortError')return;status("Couldn't read it this time",'Check your internet and try again.');return}
  readCtl=null;
  if(!out||typeof out!=='object'||out.is_certificate===false){status("That doesn't look like a race certificate",'Upload the finisher or participation certificate from your race.');return}
+ const rd0={race:String(out.race||'').slice(0,40),cat:String(out.category||'').slice(0,20),year:String(out.year||String(out.date||'').slice(0,4)||'').slice(0,4),bib:String(out.bib||'').slice(0,10)};
+ const dupe=rd0.race&&findDup(rd0);if(dupe){showExisting(dupe);return}
  const proof=await shrink(await toBlob(img),900).catch(()=>'');
  confirmCard({race:String(out.race||'').slice(0,40),cat:String(out.category||'').slice(0,20),dist:out.distance_km!=null?String(out.distance_km).slice(0,6):'',name:String(out.name||'').slice(0,40),bib:String(out.bib||'').slice(0,10),time:String(out.time||'').slice(0,10),year:String(out.year||String(out.date||'').slice(0,4)||'').slice(0,4),problem:String(out.problem||'').slice(0,160),proof});
 }
+function findDup(d){return races.find(r=>String(r.year||'')===String(d.year)&&String(r.name||'').toLowerCase()===String(d.race).toLowerCase()&&(d.bib?String(r.bib||'')===String(d.bib):String(r.cat||'').toLowerCase()===String(d.cat).toLowerCase()))}
+function flipTo(t,done){t=Math.max(0,Math.min(N()-1,t));const step=()=>{if(cur<t){flipFwd();setTimeout(step,140)}else if(cur>t){flipBack();setTimeout(step,140)}else{if(phone){focus=t===0?'R':'L';camTarget();kick()}done&&setTimeout(done,500)}};step()}
+function showExisting(r){closePicker();const i=races.indexOf(r);
+ flipTo(i+2,()=>{const el=book.querySelector('.slot[data-slot="'+sid(r.id)+'"]');if(el){el.classList.remove('hl');void el.offsetWidth;el.classList.add('hl');setTimeout(()=>el.classList.remove('hl'),3000)}toast('Already in your passport ✓')})}
 function confirmCard(rd){
  const read={...rd};draft={...rd};
  const holder=profile.name;
@@ -660,23 +766,25 @@ function confirmCard(rd){
   const edited=['race','name','bib'].some(k=>String(draft[k]).trim()!==String(read[k]).trim());
   const nm=holder?nameMatches(holder,draft.name):null;
   const verified=!edited&&(nm===true||(!holder&&draft.name));
-  const dup=races.find(r=>String(r.year||'')===String(draft.year)&&String(r.name||'').toLowerCase()===String(draft.race).toLowerCase()&&(draft.bib?String(r.bib||'')===String(draft.bib):String(r.cat||'').toLowerCase()===String(draft.cat).toLowerCase()));
+  const dup=findDup(draft);
   if(draft.style==null)draft.style=Math.floor(Math.random()*3);sheet().querySelector('#pv').innerHTML=stampSVG(prev,draft.style);
   
   const badge=sheet().querySelector('#badge');
-  badge.className='badge '+(verified?'ok':'self');
-  badge.textContent=dup?'Already in your passport':verified?(holder?'✓ Name matches your passport · verified':'✓ Verified · this name will be saved as yours'):(nm===false&&!edited?'Name doesn’t match your passport · self-reported':'Edited details · self-reported');
+  badge.className='seal '+(verified&&!dup?'ok':'self');
+  const [t1,t2]=dup?['Already in your passport','You’ve stamped this race before.']:verified?['Verified',holder?'The name matches your passport.':'This name will be saved as yours.']:(nm===false&&!edited?['Self-reported','The name doesn’t match your passport.']:['Self-reported','You changed details from the certificate.']);
+  badge.innerHTML=`<i>${verified&&!dup?'✓':'!'}</i><span><b>${t1}</b>${t2}</span>`;
+  sheet().querySelectorAll('.pf').forEach(f=>{const i=f.querySelector('input');f.classList.toggle('need',!!i&&!i.value.trim()&&i.dataset.d==='race')});
   sheet().querySelector('#pkgo').disabled=!!dup||!draft.race.trim();
   return {p,verified};
  };
- sheet().innerHTML=`<h2 id="pkTitle">Here’s what we read</h2><p class="sub">Add or fix your time and details, then stamp it.</p>
- <div class="pvwrap" id="pv"></div><div class="badge" id="badge" role="status"></div>
+ sheet().classList.add('wide');
+ const pf=(k,label,w,extra)=>`<label class="pf${w?' '+w:''}"><span>${label}</span><input data-d="${k}" value="${esc(draft[k]||'')}" ${extra||''}></label>`;
+ sheet().innerHTML=`<div class="cf"><div class="cf-left"><div class="cf-paper">${draft.proof?`<img class="cf-cert" src="${draft.proof}" alt="Your certificate">`:''}<div id="pv"></div></div><div class="seal" id="badge" role="status"></div></div>
+ <div class="cf-right"><div class="pk-kick">From your certificate</div>
+ ${read.race?`<div class="race-h" id="pkTitle">${esc(draft.race)}</div><div class="race-sub"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Read from your certificate</div>`:`<h2 id="pkTitle" style="font-size:20px">Which race was this?</h2><p class="sub" style="margin-bottom:6px">We couldn’t read the race name. Pick it or type it. This stamp will be self-reported.</p><div class="pgrid">${pf('race','Race','w6','list="racelist" maxlength="40" placeholder="e.g. Vedanta Delhi Half Marathon"')}</div><datalist id="racelist">${KNOWN_RACES.map(r=>`<option value="${esc(r[1])}">`).join('')}</datalist>`}
  ${draft.problem?`<p class="warn">${esc(draft.problem)}</p>`:''}
- ${read.race?`<label class="f"><span>Race · from your certificate</span><input value="${esc(draft.race)}" readonly tabindex="-1" class="locked"></label>`:`<label class="f"><span>Race · we couldn’t read it, pick or type it</span><input data-d="race" list="racelist" maxlength="40" placeholder="e.g. Vedanta Delhi Half Marathon"><datalist id="racelist">${KNOWN_RACES.map(r=>`<option value="${esc(r[1])}">`).join('')}</datalist></label>`}
- <div class="g3"><label class="f"><span>Category</span><input data-d="cat" value="${esc(draft.cat)}" maxlength="20"></label><label class="f"><span>Km</span><input data-d="dist" inputmode="decimal" value="${esc(draft.dist)}" maxlength="6"></label><label class="f"><span>Year</span><input data-d="year" inputmode="numeric" value="${esc(draft.year)}" maxlength="4"></label></div>
- <label class="f"><span>Name on certificate</span><input data-d="name" value="${esc(draft.name)}" maxlength="40"></label>
- <div class="g2"><label class="f"><span>Bib</span><input data-d="bib" value="${esc(draft.bib)}" maxlength="10"></label><label class="f"><span>Finish time</span><input data-d="time" value="${esc(draft.time)}" maxlength="10"></label></div>
- <div class="acts"><button type="button" class="no" id="pkno">Cancel</button><button type="button" class="go" id="pkgo">Stamp it</button></div>`;
+ <div class="pgrid">${pf('cat','Category','','maxlength="20"')}${pf('dist','Km','','inputmode="decimal" maxlength="6"')}${pf('year','Year','','inputmode="numeric" maxlength="4"')}${pf('name','Name on certificate','w6','maxlength="40"')}${pf('bib','Bib','w3','maxlength="10" placeholder="—"')}${pf('time','Finish time','w3','maxlength="10" placeholder="hh:mm:ss"')}</div>
+ <div class="pk-foot"><button type="button" class="txt" id="pkno">Cancel</button><button type="button" class="go2" id="pkgo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6v6l3 3H6l3-3zM5 15h14v3H5zM4 21h16"/></svg>Stamp it</button></div></div></div>`;
  sheet().querySelectorAll('[data-d]').forEach(i=>i.addEventListener('input',()=>{draft[i.dataset.d]=i.value;render()}));
  sheet().querySelector('#pkno').onclick=closePicker;
  sheet().querySelector('#pkgo').onclick=()=>{const {p,verified}=render();if(!holder&&verified&&draft.name){profile.name=draft.name.trim();saveProfile()}
@@ -751,6 +859,7 @@ async function addRace(o){
  stamping=false;
  try{await saveRace(r,true);delete r.proof;lsSet()}catch(e){}
  if(pendingBuild){pendingBuild=false;build()}
+ if(window.maybeKeep)maybeKeep(1200);
 }
 
 /* ---------------- boot ---------------- */
@@ -792,6 +901,19 @@ addEventListener('resize',()=>{clearTimeout(window._r);window._r=setTimeout(size
  addEventListener('keydown',e=>{if(e.key==='Escape')show(false)});
  $('#sharecopy').onclick=async()=>{const c=await API.ensure().catch(()=>null);if(c&&await copy(link(c)))toast('Link copied')};
  $('#editcopy').onclick=async()=>{const c=await API.ensure().catch(()=>null);if(c&&await copy(edit(c)))toast('Edit link copied. Keep it safe.')};
+ /* keep-your-passport nudge: after the first stamp, until they save the private link */
+ const kp=$('#keep'),KEPT='rp_kept_v1';let keepOff=false;
+ const kept=()=>{try{return localStorage.getItem(KEPT)==='1'}catch(e){return true}};
+ const markKept=()=>{try{localStorage.setItem(KEPT,'1')}catch(e){}kp.classList.remove('on')};
+ window.maybeKeep=async(delay)=>{if(VIEW||keepOff||kept()||!races.length)return;const c=await API.ensure().catch(()=>null);if(!c)return;
+  const body=`Here’s the private link to my Runner’s Passport. Open it on any phone or browser to keep adding stamps. Don’t share it, it lets anyone edit.\n\n${edit(c)}`;
+  $('#keepmail').href='mailto:?subject='+encodeURIComponent('My Runner’s Passport (private edit link)')+'&body='+encodeURIComponent(body);
+  setTimeout(()=>{if(!kept()&&!keepOff&&!$('#veil').classList.contains('on'))kp.classList.add('on')},delay||0)};
+ $('#keepcopy').onclick=async()=>{const c=await API.ensure().catch(()=>null);if(c&&await copy(edit(c))){markKept();toast('Private link copied. Paste it somewhere safe.')}};
+ $('#keepmail').addEventListener('click',()=>setTimeout(markKept,300));
+ $('#keepx').onclick=()=>{keepOff=true;kp.classList.remove('on')};
+ $('#editcopy').addEventListener('click',()=>setTimeout(markKept,300));
+ maybeKeep(4000);
  const go=$('#sharego');
  if(!navigator.share)go.hidden=true;
  go.onclick=async()=>{const c=await API.ensure().catch(()=>null);if(!c)return;const nm=String(profile.given||profile.name||'').trim().split(/\s+/)[0];
