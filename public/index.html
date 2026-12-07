@@ -230,8 +230,9 @@ a.cbtn{text-decoration:none}
 .steps li.done{color:#3f6f60}.steps li.done i{background:#3f6f60;border-color:#3f6f60;color:#fff}
 .reading h2{margin-bottom:10px}
 /* confirm */
-.cf{display:grid;grid-template-columns:300px minmax(0,1fr);gap:22px;align-items:start}
-.cf-left{position:sticky;top:0}
+.cf{display:grid;grid-template-columns:300px minmax(0,1fr);gap:22px;align-items:stretch}
+.cf-right{display:flex;flex-direction:column;min-width:0}.cf-right .pk-foot{margin-top:auto}
+.cf-left{align-self:start}
 .cf-paper{position:relative;height:300px;border-radius:18px;background:#f1ebe1;overflow:hidden;box-shadow:inset 0 0 0 1px #e6dccd}
 .cf-cert{position:absolute;left:18px;top:22px;width:150px;border-radius:6px;transform:rotate(-7deg);box-shadow:0 12px 24px -14px rgba(60,40,20,.55);opacity:.92}
 .cf-paper #pv{position:absolute;right:-6px;bottom:-8px;width:220px;height:220px;display:grid;place-items:center}
@@ -251,7 +252,8 @@ a.cbtn{text-decoration:none}
 .pf input:focus{border-bottom:1.5px solid #f2661d}
 .pf input::placeholder{color:#c3b8a9;font-weight:500}
 .pf.need input{border-bottom-color:#f2661d}
-.go2{display:inline-flex;align-items:center;gap:8px;min-height:48px;border:0;border-radius:99px;padding:0 22px;background:#f2661d;color:#fff;font:800 15px Archivo,sans-serif;cursor:pointer;box-shadow:0 10px 20px -10px rgba(242,102,29,.7);transition:transform .12s,opacity .2s}
+.go2{display:inline-flex;align-items:center;justify-content:center;min-height:46px;min-width:132px;border:0;border-radius:99px;padding:0 26px;background:#f2661d;color:#fff;font:700 15px Archivo,sans-serif;letter-spacing:.1px;cursor:pointer;transition:transform .12s,opacity .2s,background .2s}
+.go2:hover{background:#e05a14}
 .go2:active{transform:scale(.97)}.go2:disabled{opacity:.4;cursor:default;box-shadow:none}
 @media (max-width:719px){.cf{grid-template-columns:1fr}.cf-left{position:static}.cf-paper{height:230px}.cf-cert{width:118px}.cf-paper #pv{width:180px;height:180px}.cf-paper #pv svg{width:172px;height:172px}.race-h{font-size:22px}.sheet.wide{padding:20px 18px}}
 /* duplicate highlight + save-link card */
@@ -783,8 +785,8 @@ function confirmCard(rd){
  <div class="cf-right"><div class="pk-kick">From your certificate</div>
  ${read.race?`<div class="race-h" id="pkTitle">${esc(draft.race)}</div><div class="race-sub"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Read from your certificate</div>`:`<h2 id="pkTitle" style="font-size:20px">Which race was this?</h2><p class="sub" style="margin-bottom:6px">We couldn’t read the race name. Pick it or type it. This stamp will be self-reported.</p><div class="pgrid">${pf('race','Race','w6','list="racelist" maxlength="40" placeholder="e.g. Vedanta Delhi Half Marathon"')}</div><datalist id="racelist">${KNOWN_RACES.map(r=>`<option value="${esc(r[1])}">`).join('')}</datalist>`}
  ${draft.problem?`<p class="warn">${esc(draft.problem)}</p>`:''}
- <div class="pgrid">${pf('cat','Category','','maxlength="20"')}${pf('dist','Km','','inputmode="decimal" maxlength="6"')}${pf('year','Year','','inputmode="numeric" maxlength="4"')}${pf('name','Name on certificate','w6','maxlength="40"')}${pf('bib','Bib','w3','maxlength="10" placeholder="—"')}${pf('time','Finish time','w3','maxlength="10" placeholder="hh:mm:ss"')}</div>
- <div class="pk-foot"><button type="button" class="txt" id="pkno">Cancel</button><button type="button" class="go2" id="pkgo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6v6l3 3H6l3-3zM5 15h14v3H5zM4 21h16"/></svg>Stamp it</button></div></div></div>`;
+ <div class="pgrid">${pf('dist','Km','w3','inputmode="decimal" maxlength="6"')}${pf('year','Year','w3','inputmode="numeric" maxlength="4"')}${pf('name','Name on certificate','w6','maxlength="40"')}${pf('bib','Bib','w3','maxlength="10" placeholder="—"')}${pf('time','Finish time','w3','maxlength="10" placeholder="hh:mm:ss"')}</div>
+ <div class="pk-foot"><button type="button" class="txt" id="pkno">Cancel</button><button type="button" class="go2" id="pkgo">Stamp it</button></div></div></div>`;
  sheet().querySelectorAll('[data-d]').forEach(i=>i.addEventListener('input',()=>{draft[i.dataset.d]=i.value;render()}));
  sheet().querySelector('#pkno').onclick=closePicker;
  sheet().querySelector('#pkgo').onclick=()=>{const {p,verified}=render();if(!holder&&verified&&draft.name){profile.name=draft.name.trim();saveProfile()}
