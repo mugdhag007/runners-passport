@@ -35,12 +35,6 @@ function cleanProfile(p) {
     city: str(p.city, 30), blood: str(p.blood, 8), sign: str(p.sign, 40), photo: ''
   };
   if (typeof p.photo === 'string' && p.photo.startsWith('data:image/') && p.photo.length < 350000) out.photo = p.photo;
-  const sg = p.song, okUrl = (u, re) => typeof u === 'string' && u.length < 400 && re.test(u);
-  out.song = sg && typeof sg === 'object' && okUrl(sg.u, /^https:\/\/[a-z0-9.-]+\.(apple\.com|mzstatic\.com)\//i)
-    ? { t: str(sg.t, 80), a: str(sg.a, 60), u: sg.u,
-        art: okUrl(sg.art, /^https:\/\/[a-z0-9.-]+\.mzstatic\.com\//i) ? sg.art : '',
-        l: okUrl(sg.l, /^https:\/\/(music|itunes)\.apple\.com\//i) ? sg.l : '' }
-    : null;
   return out;
 }
 function cleanRace(r) {
