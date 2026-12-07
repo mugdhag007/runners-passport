@@ -93,7 +93,7 @@ span.dv{color:#8f857a;font-weight:500;cursor:default}
 .sheet{width:min(440px,100%);max-height:calc(100vh - 32px);overflow:auto;background:#fff;border-radius:22px;padding:24px 22px 20px;box-shadow:0 30px 60px -20px rgba(0,0,0,.35);transform:translateY(14px) scale(.98);transition:transform .45s cubic-bezier(.2,.9,.25,1);font-family:Archivo,sans-serif;color:#1b1b1d}
 .veil.on .sheet{transform:none}
 .sheet h2{margin:0 0 4px;font-size:22px;font-weight:800;letter-spacing:-.2px}
-.sheet p.sub{margin:0 0 16px;font-size:14px;color:#7a7368}
+.sheet p.sub{margin:0 0 16px;font-size:14px;line-height:1.6;color:#7a7368}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
 .chips button{min-height:40px;border:1.5px solid #e7e0d7;background:#fff;border-radius:99px;padding:0 14px;font:600 13px Archivo,sans-serif;color:#1b1b1d;cursor:pointer;transition:background .2s,border-color .2s,transform .12s}
 .chips button:active{transform:scale(.97)}
@@ -190,7 +190,7 @@ a.cbtn{text-decoration:none}
 .sheet{background:#f7f3ec;background-image:radial-gradient(#e3dacd .9px,transparent 1px);background-size:16px 16px;border-radius:24px;padding:26px 24px 20px;width:min(460px,100%)}
 .sheet.wide{width:min(780px,100%);padding:24px}
 .pk-kick{font:700 10px 'Space Mono',monospace;letter-spacing:2px;color:#f2661d;text-transform:uppercase;margin-bottom:6px}
-.sheet h2{font-size:24px;letter-spacing:-.4px}
+.sheet h2{font-size:24px;letter-spacing:-.4px;margin-bottom:8px}
 .drop2{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;background:#fff;border:1.5px dashed #d9cdbd;border-radius:20px;padding:26px 16px 22px;margin:6px 0 12px;cursor:pointer;text-align:center;transition:border-color .2s,background .2s,transform .25s cubic-bezier(.3,1.4,.5,1)}
 .drop2 input{position:absolute;opacity:0;width:1px;height:1px}
 .drop2:hover,.drop2:focus-within{border-color:#f2661d}
@@ -698,7 +698,7 @@ $('#veil').addEventListener('keydown',e=>{if(e.key==='Escape')closePicker()});
 function openPicker(){
  lastFocus=document.activeElement;
  sheet().classList.remove('wide');
- sheet().innerHTML=`<div class="pk-kick">New stamp · ${String(races.length+1).padStart(2,'0')}</div><h2 id="pkTitle">Add a race</h2><p class="sub">Upload the certificate from your race. We’ll read it and stamp your passport.</p>
+ sheet().innerHTML=`<div class="pk-kick">New stamp · ${String(races.length+1).padStart(2,'0')}</div><h2 id="pkTitle">Add a race</h2><p class="sub">Upload the certificate from your race. We’ll read it and stamp your passport. That’s how we know you ran it.</p>
  <label class="drop2" id="drop"><input type="file" id="cf" accept="application/pdf,image/jpeg,image/png,image/webp">
   <div class="docs" aria-hidden="true"><div class="pp a"><i></i><i></i><i></i><i></i></div><div class="pp b"><i></i><i></i><i></i><i></i></div></div>
   <b>Drop your certificate here</b>
@@ -706,7 +706,7 @@ function openPicker(){
   <div class="kinds"><span>PDF</span><span>PHOTO</span><span>FINISHER</span><span>PARTICIPATION</span></div>
  </label>
  <div class="tip"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.2 1 2.3h6c0-1.1.4-1.8 1-2.3A7 7 0 0 0 12 2z"/></svg><span>The PDF from your race’s email reads best. Photos work too, just keep it flat and well lit.</span></div>
- <div class="pk-foot"><small>Every stamp starts with a certificate.<br>That’s how we know you ran it.</small><button type="button" class="txt" id="pkno">Cancel</button></div>`;
+ <div class="pk-foot" style="justify-content:flex-end"><button type="button" class="txt" id="pkno">Cancel</button></div>`;
  showVeil();
  const dz=sheet().querySelector('#drop'),inp=sheet().querySelector('#cf');
  inp.onchange=()=>inp.files[0]&&readCert(inp.files[0]);
