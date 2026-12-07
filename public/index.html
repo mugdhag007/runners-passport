@@ -963,6 +963,9 @@ addEventListener('resize',()=>{clearTimeout(window._r);window._r=setTimeout(size
 /* keep side buttons clear of an open About/Share card */
 {const cards=['#about','#share'].map(q=>document.querySelector(q)).filter(Boolean);
  const fix=()=>{const open=cards.find(c=>c.classList.contains('on'));
+  const nx=document.querySelector('#toNext');
+  cards.forEach(c=>c.style.width='');
+  if(open&&nx&&innerWidth>=720){const w=Math.round(innerWidth-18-nx.getBoundingClientRect().left);if(w>=260&&w<=380)open.style.width=w+'px'}
   document.querySelectorAll('.jump').forEach(j=>{const cur=parseFloat((getComputedStyle(j).translate||'0 0').split(' ')[1])||0;
    if(!open){j.style.translate='';return}
    const aB=open.offsetTop+open.offsetHeight,aL=open.offsetLeft,aR=aL+open.offsetWidth,r=j.getBoundingClientRect(),bT=r.top-cur,bB=r.bottom-cur;
