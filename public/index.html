@@ -275,7 +275,51 @@ a.cbtn{text-decoration:none}
 .keep .kb{display:flex;gap:8px;flex-wrap:wrap}
 .keep button,.keep a{height:34px;padding:0 13px;border-radius:99px;border:0;font:700 12px Archivo,sans-serif;cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
 .keep .k1{background:#f2661d;color:#fff}.keep .k2{background:#2a2a2c;color:#fff}.keep .k3{background:none;color:#9a948b;margin-left:auto}
-@media (prefers-reduced-motion:reduce){.slam,.thud{animation:none}.veil,.sheet{transition:none}}
+
+/* running song */
+.songcard{width:min(320px,calc(100vw - 36px))}
+.songcard h2{color:#f2661d}
+.sg-search input{width:100%;height:38px;border:1px solid #ddd3c5;border-radius:10px;background:#fff;padding:0 12px;font:13px Archivo,sans-serif;color:#1b1b1d;outline:0}
+.sg-search input:focus{border-color:#f2661d}
+.sg-res{max-height:236px;overflow:auto;margin:8px -6px 0}
+.sg-row{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:6px;border-radius:10px;text-align:left;cursor:pointer;font:inherit;color:inherit}
+.sg-row:hover,.sg-row:focus-visible{background:#ebe4d9;outline:0}
+.sg-row img{width:38px;height:38px;border-radius:6px;flex:none;background:#e4dccf}
+.sg-row b{display:block;font:700 13px/1.25 Archivo,sans-serif;color:#1b1b1d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sg-row span{display:block;font:12px/1.3 Archivo,sans-serif;color:#7a7368;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sg-row div{min-width:0;flex:1}
+.sg-cur{display:flex;align-items:center;gap:10px;background:#fff;border-radius:12px;padding:8px;margin:0 0 10px;box-shadow:0 0 0 1px #e6dccd}
+.sg-cur img{width:42px;height:42px;border-radius:7px;flex:none}
+.sg-cur div{min-width:0;flex:1}
+.sg-cur b{display:block;font:700 13px/1.25 Archivo,sans-serif;color:#1b1b1d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sg-cur span{display:block;font:12px Archivo,sans-serif;color:#7a7368;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sg-cur button{border:0;background:none;font:700 11px 'Space Mono',monospace;color:#7a7368;cursor:pointer;padding:6px;text-decoration:underline;text-underline-offset:3px}
+.sg-msg{font:12px 'Space Mono',monospace;color:#8b8277;padding:8px 6px}
+.sg-note{font-size:10.5px!important;color:#a39a8e;margin:8px 0 0!important}
+.np{position:fixed;right:20px;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 6px);z-index:35;display:flex;align-items:center;gap:10px;max-width:min(300px,calc(100vw - 28px));background:#fff;border:1px solid #e7e2da;border-radius:99px;padding:5px 16px 5px 5px;box-shadow:0 12px 28px -14px rgba(40,30,20,.45);transition:opacity .3s,transform .4s cubic-bezier(.3,1.4,.5,1)}
+.np[hidden]{display:none!important}
+.np-play{position:relative;width:40px;height:40px;border-radius:50%;border:0;padding:0;cursor:pointer;flex:none;background:#1b1b1d;overflow:hidden}
+.np-play img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;animation:spin 6s linear infinite;animation-play-state:paused}
+.np.on .np-play img{animation-play-state:running}
+.np-play::after{content:'';position:absolute;left:50%;top:50%;width:9px;height:9px;margin:-4.5px;border-radius:50%;background:#f4f0e8;box-shadow:0 0 0 1.5px rgba(0,0,0,.25)}
+.np-ic{position:absolute;inset:0;display:grid;place-items:center;background:rgba(15,15,16,.45);opacity:0;transition:opacity .2s;z-index:1}
+.np-ic::before{content:'';width:0;height:0;border-left:11px solid #fff;border-top:7px solid transparent;border-bottom:7px solid transparent;margin-left:3px}
+.np.on .np-ic::before{width:10px;height:12px;border:0;margin:0;background:linear-gradient(90deg,#fff 0 35%,transparent 35% 65%,#fff 65%)}
+.np:not(.on) .np-ic,.np-play:hover .np-ic,.np-play:focus-visible .np-ic{opacity:1}
+@keyframes spin{to{transform:rotate(360deg)}}
+.np-txt{min-width:0;flex:1;line-height:1.2}
+.np-txt small{display:block;font:700 8.5px 'Space Mono',monospace;letter-spacing:1.4px;color:#f2661d;text-transform:uppercase;margin-bottom:2px}
+.np-txt b{display:block;font:700 13px Archivo,sans-serif;color:#1b1b1d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.np-txt span{display:block;font:11.5px Archivo,sans-serif;color:#7a7368;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eq{display:flex;align-items:flex-end;gap:2px;height:14px;flex:none}
+.eq i{width:3px;height:4px;border-radius:2px;background:#f2661d;opacity:.5}
+.np.on .eq i{opacity:1;animation:eq .9s ease-in-out infinite}
+.np.on .eq i:nth-child(2){animation-delay:-.3s}.np.on .eq i:nth-child(3){animation-delay:-.6s}.np.on .eq i:nth-child(4){animation-delay:-.15s}
+@keyframes eq{0%,100%{height:4px}50%{height:14px}}
+body.has-np .keep{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 70px)}
+@media (max-width:719px){.cbtn.sng{padding:0;width:34px}.cbtn.sng span{display:none}.np{right:16px;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 74px);max-width:min(260px,calc(100vw - 32px))}body.has-np .keep{bottom:calc(max(18px,env(safe-area-inset-bottom)) + 134px)}}
+.view #sng{display:none}
+@media (prefers-reduced-motion:reduce){.np-play img,.np.on .eq i{animation:none}.slam,.thud{animation:none}.veil,.sheet{transition:none}}
 </style>
 </head>
 <body>
@@ -286,6 +330,7 @@ a.cbtn{text-decoration:none}
 <button class="jump r" id="toNext" aria-label="Add new stamp">Add new stamp<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
 <div class="corner">
  <button class="cbtn snd" id="snd" aria-pressed="true" aria-label="Sound on" title="Sound on"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="x" d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button>
+ <button class="cbtn sng" id="sng" aria-expanded="false" aria-controls="songcard" title="Your running song"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span>Song</span></button>
  <button class="cbtn" id="abt" aria-expanded="false" aria-controls="about">About</button>
  <button class="cbtn dark" id="shr" aria-expanded="false" aria-controls="share"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>Share</button>
  <a class="cbtn dark" id="mine" href="/" hidden>Make your own →</a>
@@ -303,6 +348,12 @@ a.cbtn{text-decoration:none}
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="keep" id="keep" role="dialog" aria-label="Keep your passport safe"><b>Keep your passport safe</b><p>Your passport lives in this browser. Save your private link so you can open it again on any phone or browser.</p><div class="kb"><button class="k1" id="keepcopy">Copy my link</button><a class="k2" id="keepmail" href="#">Email it to me</a><button class="k3" id="keepx">Later</button></div></div>
+<div class="about songcard" id="songcard" role="dialog" aria-label="Your running song"><h2>Your running song</h2><p>Pick the song that gets you going. It plays softly while people flip through your passport.</p>
+<div class="sg-cur" id="sgcur" hidden></div>
+<div class="sg-search"><input id="sgq" type="search" placeholder="Search a song or artist" autocomplete="off" maxlength="60" aria-label="Search a song"></div>
+<div class="sg-res" id="sgres" role="listbox" aria-label="Songs"></div>
+<p class="sg-note">30-second previews from Apple Music.</p></div>
+<div class="np" id="np" hidden><button class="np-play" id="npplay" aria-label="Play song"><img id="npart" alt=""><span class="np-ic" aria-hidden="true"></span></button><div class="np-txt"><small id="npwho">My running song</small><b id="npt"></b><span id="npa"></span></div><div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
 <div class="about" id="about" role="dialog" aria-label="About the Runner's Passport">
  <h2>Why a runner's passport?</h2>
  <p>At big city races you can get a little passport stamped at the finish. But after 21K, the stamp queue is sooo long that I never got mine. 🥲</p>
@@ -892,7 +943,7 @@ async function addRace(o){
 /* ---------------- boot ---------------- */
 let toastT=null;
 function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2200)}
-function applyRemote(d){profile={...profile,...(d.profile||{})};races=Array.isArray(d.races)?d.races:[];lsSet();if(stamping){pendingBuild=true;return}if(!$('#veil').classList.contains('on'))build()}
+function applyRemote(d){profile={...profile,...(d.profile||{})};if(window.songRefresh)songRefresh();races=Array.isArray(d.races)?d.races:[];lsSet();if(stamping){pendingBuild=true;return}if(!$('#veil').classList.contains('on'))build()}
 if(VIEW){
  document.body.classList.add('view');
  $('#shr').hidden=true;$('#mine').hidden=false;$('#viewtag').hidden=false;
@@ -955,6 +1006,47 @@ addEventListener('resize',()=>{clearTimeout(window._r);window._r=setTimeout(size
  ab.addEventListener('click',e=>{e.stopPropagation();show(!card.classList.contains('on'))});
  addEventListener('pointerdown',e=>{if(card.classList.contains('on')&&!e.target.closest('#about,#abt'))show(false)},true);
  addEventListener('keydown',e=>{if(e.key==='Escape')show(false)});
+}
+
+/* ---------------- running song ---------------- */
+{const btn=$('#sng'),card=$('#songcard'),q=$('#sgq'),res=$('#sgres'),cur=$('#sgcur'),np=$('#np'),au=new Audio();
+ au.loop=true;au.preload='none';au.volume=0;let want=false,userPaused=false,fadeT=null,started=false;
+ const VOL=.3;
+ const fade=(to,ms,done)=>{clearInterval(fadeT);const from=au.volume,t0=performance.now();fadeT=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/ms);au.volume=Math.max(0,Math.min(1,from+(to-from)*k));if(k>=1){clearInterval(fadeT);done&&done()}},40)};
+ const paint=()=>np.classList.toggle('on',!au.paused&&want);
+ const play=()=>{const sg=profile.song;if(!sg||!sg.u||muted)return;if(au.src!==sg.u){au.src=sg.u;au.volume=0}want=true;au.play().then(()=>{started=true;fade(VOL,1600);paint()}).catch(()=>{want=false;paint()})};
+ const stop=(ms)=>{want=false;fade(0,ms||500,()=>{au.pause();paint()});paint()};
+ au.addEventListener('pause',paint);au.addEventListener('playing',paint);
+ const art=u=>String(u||'').replace(/\/\d+x\d+bb\./,'/120x120bb.');
+ window.songRefresh=()=>{const sg=profile.song;const has=!!(sg&&sg.u);np.hidden=!has;document.body.classList.toggle('has-np',has);
+  if(has){$('#npt').textContent=sg.t||'';$('#npa').textContent=sg.a||'';$('#npart').src=art(sg.art);
+   const nm=String(profile.given||profile.name||'').trim().split(/\s+/)[0];$('#npwho').textContent=VIEW&&nm?nm+'’s running song':'My running song';
+   if(au.src&&au.src!==sg.u){const w=want;au.pause();au.src='';if(w)play()}}
+  else if(!au.paused)stop(300);
+  cur.hidden=!has;if(has)cur.innerHTML=`<img src="${esc(art(sg.art))}" alt=""><div><b>${esc(sg.t)}</b><span>${esc(sg.a)}</span></div><button type="button" id="sgrm">Remove</button>`;
+  const rm=$('#sgrm');if(rm)rm.onclick=()=>{profile.song=null;saveProfile();songRefresh()}};
+ // start softly on the first tap anywhere (browsers need a tap before sound)
+ addEventListener('pointerdown',e=>{if(!started&&!userPaused&&!e.target.closest('#np,#snd'))setTimeout(play,250)},true);
+ $('#npplay').onclick=()=>{if(!au.paused&&want){userPaused=true;stop()}else{userPaused=false;if(muted){$('#snd').click();return}play()}};
+ $('#snd').addEventListener('click',()=>setTimeout(()=>{if(muted)stop(300);else if(!userPaused)play()},0));
+ // picker
+ const show=on=>{card.classList.toggle('on',on);btn.setAttribute('aria-expanded',String(on));if(on){$('#about').classList.remove('on');$('#share').classList.remove('on');setTimeout(()=>q.focus(),60)}};
+ btn.addEventListener('click',e=>{e.stopPropagation();show(!card.classList.contains('on'))});
+ addEventListener('pointerdown',e=>{if(card.classList.contains('on')&&!e.target.closest('#songcard,#sng'))show(false)},true);
+ addEventListener('keydown',e=>{if(e.key==='Escape')show(false)});
+ let qT=null,seq=0;
+ const search=term=>new Promise((ok,no)=>{const cb='rpS'+(++seq)+Date.now().toString(36);const sc=document.createElement('script');const t=setTimeout(()=>{clean();no(new Error('timeout'))},8000);
+  const clean=()=>{clearTimeout(t);delete window[cb];sc.remove()};window[cb]=d=>{clean();ok(d)};sc.onerror=()=>{clean();no(new Error('net'))};
+  sc.src='https://itunes.apple.com/search?media=music&entity=song&limit=12&term='+encodeURIComponent(term)+'&callback='+cb;document.head.appendChild(sc)});
+ q.addEventListener('input',()=>{clearTimeout(qT);const term=q.value.trim();if(term.length<2){res.innerHTML='';return}
+  res.innerHTML='<div class="sg-msg">Searching…</div>';const my=++seq;
+  qT=setTimeout(async()=>{try{const d=await search(term);if(q.value.trim()!==term)return;const list=(d.results||[]).filter(r=>r.previewUrl);
+   res.innerHTML=list.length?list.map((r,i)=>`<button type="button" class="sg-row" role="option" data-i="${i}"><img src="${esc(art(r.artworkUrl100))}" alt=""><div><b>${esc(r.trackName)}</b><span>${esc(r.artistName)}</span></div></button>`).join(''):'<div class="sg-msg">No songs found. Try another name.</div>';
+   res.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const r=list[+b.dataset.i];
+    profile.song={t:String(r.trackName||'').slice(0,80),a:String(r.artistName||'').slice(0,60),u:r.previewUrl,art:r.artworkUrl100||'',l:r.trackViewUrl||''};
+    saveProfile();q.value='';res.innerHTML='';userPaused=false;songRefresh();if(au.src)au.src='';play();toast('Running song set ♪')})}
+  catch(e){res.innerHTML='<div class="sg-msg">Couldn’t search right now. Check your internet.</div>'}},350)});
+ songRefresh();
 }
 
 /* ---------------- jump buttons ---------------- */
