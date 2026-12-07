@@ -708,7 +708,21 @@ function showVeil(){const v=$('#veil');v.classList.add('on');v.setAttribute('ari
 function closePicker(){if(readCtl){readCtl.abort();readCtl=null}const v=$('#veil');v.classList.remove('on');v.setAttribute('aria-hidden','true');if(lastFocus&&lastFocus.focus)lastFocus.focus()}
 $('#veil').addEventListener('click',e=>{if(e.target.id==='veil')closePicker()});
 $('#veil').addEventListener('keydown',e=>{if(e.key==='Escape')closePicker()});
+function nameFirst(){
+ lastFocus=document.activeElement;sheet().classList.remove('wide');
+ sheet().innerHTML=`<div class="pk-kick">One quick thing</div><h2 id="pkTitle">Whose passport is this?</h2><p class="sub">Add your name as it appears on your race certificates. We match it to verify each stamp.</p>
+ <div class="pgrid">${['given','surname'].map(k=>`<label class="pf w3"><span>${k==='given'?'Given name':'Surname'}</span><input id="nf-${k}" maxlength="24" autocomplete="${k==='given'?'given-name':'family-name'}" value="${esc(profile[k]||'')}"></label>`).join('')}</div>
+ <div class="pk-foot" style="justify-content:flex-end;border-top:0;margin-top:14px"><button type="button" class="go2" id="nfgo" disabled>Continue</button></div>
+ <button type="button" class="pk-x" id="pkno" aria-label="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>`;
+ showVeil();
+ const g=sheet().querySelector('#nf-given'),sn=sheet().querySelector('#nf-surname'),go=sheet().querySelector('#nfgo');
+ const ok=()=>{go.disabled=!g.value.trim()};g.oninput=ok;sn.oninput=ok;ok();
+ const done=()=>{if(!g.value.trim())return;profile.given=g.value.trim();profile.surname=sn.value.trim();profile.name=[profile.given,profile.surname].filter(Boolean).join(' ');
+  saveProfile();build();openPicker()};
+ go.onclick=done;[g,sn].forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter')done()}));
+ sheet().querySelector('#pkno').onclick=closePicker;setTimeout(()=>g.focus(),60)}
 function openPicker(){
+ if(!String(profile.name||'').trim())return nameFirst();
  lastFocus=document.activeElement;
  sheet().classList.remove('wide');
  sheet().innerHTML=`<div class="pk-kick">New stamp · ${String(races.length+1).padStart(2,'0')}</div><h2 id="pkTitle">Add a race</h2><p class="sub">Upload the finisher or participation certificate from your race. We’ll read it and stamp your passport. That’s how we know you ran it.</p>
