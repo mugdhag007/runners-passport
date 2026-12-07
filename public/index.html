@@ -703,7 +703,7 @@ $('#veil').addEventListener('keydown',e=>{if(e.key==='Escape')closePicker()});
 function openPicker(){
  lastFocus=document.activeElement;
  sheet().classList.remove('wide');
- sheet().innerHTML=`<div class="pk-kick">New stamp · ${String(races.length+1).padStart(2,'0')}</div><h2 id="pkTitle">Add a race</h2><p class="sub">Upload the certificate from your race. We’ll read it and stamp your passport. That’s how we know you ran it.</p>
+ sheet().innerHTML=`<div class="pk-kick">New stamp · ${String(races.length+1).padStart(2,'0')}</div><h2 id="pkTitle">Add a race</h2><p class="sub">Upload the finisher or participation certificate from your race. We’ll read it and stamp your passport. That’s how we know you ran it.</p>
  <label class="drop2" id="drop"><input type="file" id="cf" accept="application/pdf,image/jpeg,image/png,image/webp">
   <div class="docs" aria-hidden="true"><div class="pp a"><i></i><i></i><i></i><i></i></div><div class="pp b"><i></i><i></i><i></i><i></i></div></div>
   <b>Drop your certificate here</b>
