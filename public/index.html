@@ -756,7 +756,7 @@ async function readCert(file){
 function findDup(d){return races.find(r=>String(r.year||'')===String(d.year)&&String(r.name||'').toLowerCase()===String(d.race).toLowerCase()&&(d.bib?String(r.bib||'')===String(d.bib):String(r.cat||'').toLowerCase()===String(d.cat).toLowerCase()))}
 function flipTo(t,done){t=Math.max(0,Math.min(N()-1,t));const step=()=>{if(cur<t){flipFwd();setTimeout(step,140)}else if(cur>t){flipBack();setTimeout(step,140)}else{if(phone){focus=t===0?'R':'L';camTarget();kick()}done&&setTimeout(done,500)}};step()}
 function showExisting(r){closePicker();const i=races.indexOf(r);
- flipTo(i+2,()=>{const el=book.querySelector('.slot[data-slot="'+sid(r.id)+'"]');if(el){el.classList.remove('hl');void el.offsetWidth;el.classList.add('hl');setTimeout(()=>el.classList.remove('hl'),3000)}toast('Already in your passport ✓')})}
+ flipTo(i+2,()=>toast('Already in your passport ✓'))}
 function confirmCard(rd){
  const read={...rd};draft={...rd};
  const holder=profile.name;
