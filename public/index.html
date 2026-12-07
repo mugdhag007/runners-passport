@@ -245,7 +245,7 @@ a.cbtn{text-decoration:none}
 .seal b{display:block;font-size:14px}
 .seal.ok{background:#e7f2ec;color:#17603f}.seal.ok i{background:#17603f;color:#fff}
 .seal.self{background:#f6ecdf;color:#7a5a2e}.seal.self i{background:#d8b98d;color:#fff}
-.race-h{font:800 26px/1.1 Archivo,sans-serif;letter-spacing:-.4px;color:#1b1b1d;margin:2px 0 4px}
+.race-h{font:800 26px/1.15 Archivo,sans-serif;letter-spacing:-.4px;color:#1b1b1d;margin:2px 0 16px}
 .race-sub{display:flex;align-items:center;gap:6px;font:11px 'Space Mono',monospace;color:#8b8277;margin-bottom:14px}
 .pgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px 14px;margin-bottom:6px}
 .pf{display:flex;flex-direction:column;gap:2px;grid-column:span 2;padding:6px 0}
@@ -787,10 +787,10 @@ function confirmCard(rd){
  const pf=(k,label,w,extra)=>`<label class="pf${w?' '+w:''}"><span>${label}</span><input data-d="${k}" value="${esc(draft[k]||'')}" ${extra||''}></label>`;
  sheet().innerHTML=`<div class="cf"><div class="cf-left"><div class="cf-paper">${draft.proof?`<img class="cf-cert" src="${draft.proof}" alt="Your certificate">`:''}<div id="pv"></div></div><div class="seal" id="badge" role="status"></div></div>
  <div class="cf-right"><div class="pk-kick">From your certificate</div>
- ${read.race?`<div class="race-h" id="pkTitle">${esc(draft.race)}</div><div class="race-sub"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Read from your certificate</div>`:`<h2 id="pkTitle" style="font-size:20px">Which race was this?</h2><p class="sub" style="margin-bottom:6px">We couldn’t read the race name. Pick it or type it. This stamp will be self-reported.</p><div class="pgrid">${pf('race','Race','w6','list="racelist" maxlength="40" placeholder="e.g. Vedanta Delhi Half Marathon"')}</div><datalist id="racelist">${KNOWN_RACES.map(r=>`<option value="${esc(r[1])}">`).join('')}</datalist>`}
+ ${read.race?`<div class="race-h" id="pkTitle">${esc(draft.race)}</div>`:`<h2 id="pkTitle" style="font-size:20px">Which race was this?</h2><p class="sub" style="margin-bottom:6px">We couldn’t read the race name. Pick it or type it. This stamp will be self-reported.</p><div class="pgrid">${pf('race','Race','w6','list="racelist" maxlength="40" placeholder="e.g. Vedanta Delhi Half Marathon"')}</div><datalist id="racelist">${KNOWN_RACES.map(r=>`<option value="${esc(r[1])}">`).join('')}</datalist>`}
  ${draft.problem?`<p class="warn">${esc(draft.problem)}</p>`:''}
  <div class="pgrid">${pf('name','Name on certificate','w6','maxlength="40"')}${pf('cat','Category','','maxlength="20"')}${pf('dist','Km','','inputmode="decimal" maxlength="6"')}${pf('year','Year','','inputmode="numeric" maxlength="4"')}${pf('bib','Bib','w3','maxlength="10" placeholder="—"')}${pf('time','Finish time','w3','maxlength="10" placeholder="hh:mm:ss"')}</div>
- <div class="pk-foot" style="justify-content:flex-end"><button type="button" class="go2" id="pkgo">Stamp it</button></div></div></div><button type="button" class="pk-x" id="pkno" aria-label="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>`;
+ <div class="pk-foot" style="justify-content:flex-end;border-top:0"><button type="button" class="go2" id="pkgo">Stamp it</button></div></div></div><button type="button" class="pk-x" id="pkno" aria-label="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>`;
  sheet().querySelectorAll('[data-d]').forEach(i=>i.addEventListener('input',()=>{draft[i.dataset.d]=i.value;render()}));
  sheet().querySelector('#pkno').onclick=closePicker;
  sheet().querySelector('#pkgo').onclick=()=>{const {p,verified}=render();if(!holder&&verified&&draft.name){profile.name=draft.name.trim();saveProfile()}
