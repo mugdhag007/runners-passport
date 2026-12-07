@@ -327,18 +327,20 @@ const ICONS={
 };
 const INKS=['#2a49b8','#c8313f','#1b7a56','#6b3fa0'];
 const COURSES={
+ vdhm21k:{vb:'40 70 690 800',d:'M318 193 L80 182 L85 103 L440 122 L487 127 M412 122 L412 158 L470 207 L518 190 L580 313 L676 262 L690 495 L668 600 L440 648 L105 688 M440 648 L462 842 L492 845',s:[80,182],f:[487,127],box:[62,104,285,330]},
+ wipro10k:{vb:'50 0 700 485',d:'M260 333 L110 455 L150 290 L162 245 L100 226 L78 210 L292 28 L520 103 L722 172 M520 103 L508 180',s:[260,333],f:[722,172],box:[30,156,350,240]},
  tcs10k:{vb:'55 -10 895 385',d:'M610 288 L660 302 L700 320 L712 302 L738 301 L772 312 L830 340 L856 346 L858 292 L864 262 L888 230 L918 192 L932 152 L936 118 L926 70 L920 32 L904 6 L878 2 L846 26 L816 66 L790 96 L746 124 L740 150 L744 174 L718 180 L706 192 L698 207 L650 210 L596 177 L584 204 L574 232 L558 268 L520 261 L452 244 L380 219 L325 203 L260 180 L215 160 L178 152 L162 166 L113 214 L70 258 L78 250 L118 210 L165 162 L182 156 L208 160 L246 186 L262 217 L284 262 L297 290 L291 292 L272 250 L255 210 L236 182 L262 186 L325 206 L380 222 L452 247',s:[610,288],f:[452,247]}
 };
 const PRESETS=[
  {name:'TCS World 10K Bengaluru',cat:'Open 10K',dist:'10',city:'Bengaluru',code:'BLR',icon:'dome',ink:0,course:'tcs10k'},
  {name:'TCS World 10K Bengaluru',cat:'Majja Run',dist:'4.2',city:'Bengaluru',code:'BLR',icon:'dome',ink:0},
- {name:'Vedanta Delhi Half Marathon',cat:'Half Marathon',dist:'21.1',city:'New Delhi',code:'DEL',icon:'gate',ink:1},
+ {name:'Vedanta Delhi Half Marathon',cat:'Half Marathon',dist:'21.1',city:'New Delhi',code:'DEL',icon:'gate',ink:1,course:'vdhm21k'},
  {name:'Tata Mumbai Marathon',cat:'Full Marathon',dist:'42.2',city:'Mumbai',code:'BOM',icon:'sea',ink:0},
  {name:'Tata Mumbai Marathon',cat:'Half Marathon',dist:'21.1',city:'Mumbai',code:'BOM',icon:'sea',ink:0},
  {name:'Tata Steel World 25K Kolkata',cat:'25K',dist:'25',city:'Kolkata',code:'CCU',icon:'bridge',ink:2},
  {name:'Wipro Bengaluru Marathon',cat:'Full Marathon',dist:'42.2',city:'Bengaluru',code:'BLR',icon:'skyline',ink:3},
  {name:'Wipro Bengaluru Marathon',cat:'Half Marathon',dist:'21.1',city:'Bengaluru',code:'BLR',icon:'skyline',ink:3},
- {name:'Wipro Bengaluru Marathon',cat:'10K',dist:'10',city:'Bengaluru',code:'BLR',icon:'skyline',ink:3}
+ {name:'Wipro Bengaluru Marathon',cat:'10K',dist:'10',city:'Bengaluru',code:'BLR',icon:'skyline',ink:3,course:'wipro10k'}
 ];
 let profile={name:'',city:'',blood:'',emergency:'',why:'',given:'',surname:'',photo:'',sign:''};
 function ensureNames(){if(!profile.given&&!profile.surname&&profile.name){const p=String(profile.name).trim().split(/\s+/);profile.surname=p.length>1?p.pop():'';profile.given=p.join(' ')}}
@@ -416,7 +418,8 @@ function stampSVG(r,style){
 }
 function courseSVG(key){
  const c=COURSES[key];if(!c)return '';
- return `<svg style="position:absolute;left:22px;top:163px" width="312" height="134" viewBox="${c.vb}" aria-hidden="true"><path d="${c.d}" fill="none" stroke="#f2661d" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity=".42"/><circle cx="${c.s[0]}" cy="${c.s[1]}" r="11" fill="#f4f0e8" stroke="#f2661d" stroke-width="5" opacity=".8"/><circle cx="${c.f[0]}" cy="${c.f[1]}" r="9" fill="#f2661d" opacity=".75"/></svg>`;
+ const [L,T,W,H]=c.box||[22,163,312,134];
+ return `<svg style="position:absolute;left:${L}px;top:${T}px" width="${W}" height="${H}" viewBox="${c.vb}" aria-hidden="true"><path d="${c.d}" fill="none" stroke="#f2661d" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity=".42"/><circle cx="${c.s[0]}" cy="${c.s[1]}" r="11" fill="#f4f0e8" stroke="#f2661d" stroke-width="5" opacity=".8"/><circle cx="${c.f[0]}" cy="${c.f[1]}" r="9" fill="#f2661d" opacity=".75"/></svg>`;
 }
 
 /* ---------------- pages ---------------- */
@@ -472,7 +475,7 @@ function pStamp(r,i,pn){
  return `<div class="face back"><div class="pg"><div class="dots"></div>
  <div class="mrz">${mrz(r,i+1)}</div>
  <div class="stno">— STAMP ${String(i+1).padStart(2,'0')} —</div>
- ${r?courseSVG(r.course):''}
+ ${r?courseSVG(r.course||(matchPreset(r.name,r.cat,r.dist)||{}).course):''}
  ${r?`<div class="slot${r.verified?'':' is-self'}${pendingStamp===sid(r.id)?' pending':''}" data-slot="${sid(r.id)}" style="cursor:default">${stampSVG(r)}</div><button class="rm" data-rm="${sid(r.id)}" aria-label="Delete stamp" title="Delete stamp"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button>`:`<button class="slot" data-slot="new" aria-label="Add a race stamp"><span class="hint">+<br>tap to stamp<br>a race</span></button>`}
  ${r?(r.verified?'<div style="position:absolute;left:0;right:0;bottom:38px;text-align:center;font-size:9.5px;letter-spacing:1.5px;color:#f2661d">✓ VERIFIED WITH CERTIFICATE</div>':'<div style="position:absolute;left:0;right:0;bottom:38px;text-align:center;font-size:9.5px;letter-spacing:1.5px;color:#a89f91">SELF-REPORTED</div>'):''}
  <div class="pnum">${String(pn).padStart(2,'0')}</div></div><div class="shade"></div></div>`;
