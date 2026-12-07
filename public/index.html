@@ -479,13 +479,14 @@ function pStamp(r,i,pn){
 }
 function pDetails(r,pn){
  const k=r?'r:'+sid(r.id):'',dis=r?'':'disabled';
- const f=(key,l,extra='')=>`<label class="row" style="grid-column:1 / -1">${l}:<input class="w" ${dis} data-k="${k}:${key}" maxlength="14" value="${esc(r&&r[key])}">${extra}</label>`;
+ const val=key=>{let v=r&&r[key]||'';if(key==='pace'&&v&&!/\//.test(v))v+=' /'+(r.unit==='mi'?'mi':'km');return v};
+ const f=(key,l,extra='')=>`<label class="row" style="grid-column:1 / -1">${l}:<input class="w" ${dis} data-k="${k}:${key}" maxlength="14" value="${esc(val(key))}">${extra}</label>`;
  return `<div class="face front"><div class="pg"><div class="dots"></div>
  ${rings('right:-30px;top:-24px','#d8cfc2',120,140)}
  <div style="position:absolute;left:34px;right:32px;top:46px;display:flex;flex-direction:column;gap:8px">
   <div style="display:flex;justify-content:space-between;gap:10px;font-size:10px;letter-spacing:1.5px;color:#7a7368;margin:6px 0 8px"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${r?esc(String(r.name).toUpperCase()):'NEXT RACE'}</span><span>${r?esc(r.year):''}</span></div>
   <div style="display:grid;grid-template-columns:minmax(0,1fr);gap:18px">
-   ${f('distance','Distance')}${f('pace','Pace','<span style="font-size:12px;color:#7a7368;flex:none">/'+(r&&r.unit==='mi'?'mi':'km')+'</span>')}${f('time','Finish time')}${f('bib','Bib no.')}
+   ${f('distance','Distance')}${f('pace','Pace')}${f('time','Finish time')}${f('bib','Bib no.')}
   </div>
   <div style="font-size:13px;margin-top:22px">This race felt like:<div class="felt"><i></i><i></i><i></i><i></i><textarea ${dis} data-k="${k}:felt" maxlength="200" spellcheck="false" aria-label="This race felt like">${esc(r&&r.felt)}</textarea></div></div>
  </div>
@@ -800,7 +801,7 @@ function confirmCard(rd){
  sheet().querySelectorAll('[data-u]').forEach(b=>b.onclick=e=>{e.preventDefault();draft.unit=b.dataset.u;sheet().querySelectorAll('[data-u]').forEach(x=>x.setAttribute('aria-checked',String(x===b)));render()});
  sheet().querySelector('#pkno').onclick=closePicker;
  sheet().querySelector('#pkgo').onclick=()=>{const {p,verified}=render();if(!holder&&verified&&draft.name){profile.name=draft.name.trim();saveProfile()}
-  addRace({name:draft.race.trim(),cat:draft.cat.trim(),dist:draft.dist.replace(/[^0-9.]/g,''),year:draft.year,city:p.city||'',code:p.code||'RUN',icon:p.icon,ink:p.ink,course:p.course||'',verified,proof:draft.proof||'',unit:draft.unit||'km',distance:draft.dist?draft.dist.replace(/[^0-9.]/g,'')+' '+(draft.unit||'km'):'',time:draft.time.trim(),bib:draft.bib.trim(),pace:paceOf(draft.time,draft.dist)})};
+  addRace({name:draft.race.trim(),cat:draft.cat.trim(),dist:draft.dist.replace(/[^0-9.]/g,''),year:draft.year,city:p.city||'',code:p.code||'RUN',icon:p.icon,ink:p.ink,course:p.course||'',verified,proof:draft.proof||'',unit:draft.unit||'km',distance:draft.dist?draft.dist.replace(/[^0-9.]/g,'')+' '+(draft.unit||'km'):'',time:draft.time.trim(),bib:draft.bib.trim(),pace:(p=>p?p+' /'+(draft.unit||'km'):'')(paceOf(draft.time,draft.dist))})};
  render();
 }
 function manualForm(pre,note){
