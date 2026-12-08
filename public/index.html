@@ -498,7 +498,7 @@ function pStamp(r,i,pn){
 }
 function pDetails(r,pn){
  const k=r?'r:'+sid(r.id):'',dis=r?'':'disabled';
- const val=key=>{let v=r&&r[key]||'';if(key==='pace'&&v&&!/\//.test(v))v+=' /'+(r.unit==='mi'?'mi':'km');return v};
+ const val=key=>{let v=r&&r[key]||'';if(key==='pace'&&r){const ps=String(v).split('/')[0].trim().split(':').map(Number);if((!v||ps.length===2&&ps[0]*60+ps[1]<150)&&r.time){const q=paceOf(r.time,r.dist||String(r.distance||'').replace(/[^0-9.]/g,''));if(q)v=q}}if(key==='pace'&&v&&!/\//.test(v))v+=' /'+(r.unit==='mi'?'mi':'km');return v};
  const f=(key,l,extra='')=>`<label class="row" style="grid-column:1 / -1">${l}:<input class="w" ${dis} data-k="${k}:${key}" maxlength="14" value="${esc(val(key))}">${extra}</label>`;
  return `<div class="face front"><div class="pg"><div class="dots"></div>
  ${rings('right:-30px;top:-24px','#d8cfc2',120,140)}
@@ -729,7 +729,8 @@ function matchPreset(race,cat,dist){
 }
 const normName=s=>String(s||'').toLowerCase().replace(/[^a-z\s]/g,' ').split(/\s+/).filter(Boolean);
 function nameMatches(a,b){const A=normName(a),B=normName(b);if(!A.length||!B.length)return false;const [s,l]=A.length<=B.length?[A,B]:[B,A];return s.every(x=>l.some(y=>y===x||(x.length===1&&y[0]===x)))}
-function paceOf(time,dist){const p=String(time||'').split(':').map(Number);if(p.some(isNaN)||!p.length)return '';const sec=p.length===3?p[0]*3600+p[1]*60+p[2]:p.length===2?p[0]*60+p[1]:0;const km=parseFloat(dist);if(!sec||!km)return '';const s=Math.round(sec/km);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function paceOf(time,dist){const p=String(time||'').split(':').map(Number);if(p.some(isNaN)||!p.length)return '';const km0=parseFloat(dist)||0;let sec=p.length===3?p[0]*3600+p[1]*60+p[2]:p.length===2?p[0]*60+p[1]:0;
+ if(p.length===2&&km0&&sec/km0<150)sec=p[0]*3600+p[1]*60; /* "01:16" on a 10K means 1h16m, not 1m16s */const km=parseFloat(dist);if(!sec||!km)return '';const s=Math.round(sec/km);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
 let draft=null,lastFocus=null,readCtl=null;
 const sheet=()=>$('#sheet');
 function showVeil(){const v=$('#veil');v.classList.add('on');v.setAttribute('aria-hidden','false')}
@@ -818,7 +819,7 @@ function confirmCard(rd){
  const render=()=>{
   const p=matchPreset(draft.race,draft.cat,draft.dist)||{icon:'shoe',ink:0,code:'RUN',course:''};
   const prev={id:'preview',name:draft.race||'Race',cat:draft.cat,dist:draft.dist,unit:draft.unit,year:draft.year,icon:p.icon,ink:p.ink,rot:-6};
-  const edited=['race','name','bib'].some(k=>String(draft[k]).trim()!==String(read[k]).trim());
+  const edited=['race','name','bib'].some(k=>String(read[k]||'').trim()&&String(draft[k]).trim()!==String(read[k]).trim());
   const nm=holder?nameMatches(holder,draft.name):null;
   const verified=!edited&&(nm===true||(!holder&&draft.name));
   const dup=findDup(draft);
