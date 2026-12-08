@@ -331,11 +331,16 @@ const ICONS={
 };
 const INKS=['#2a49b8','#c8313f','#1b7a56','#6b3fa0'];
 const COURSES={
+ tuff21k:{vb:'60 55 850 1150',d:'M870 95 L866 250 L870 305 L855 400 L845 450 L800 530 L720 623 L640 680 L598 715 L480 845 L385 895 L240 990 L168 1065 L115 1145 L100 1165',s:[870,95],f:[100,1165],box:[79,124,250,290],k:1.42},
  vdhm21k:{vb:'40 70 690 800',d:'M318 193 L80 182 L85 103 L440 122 L487 127 M412 122 L412 158 L470 207 L518 190 L580 313 L676 262 L690 495 L668 600 L440 648 L105 688 M440 648 L462 842 L492 845',s:[80,182],f:[487,127],box:[79,124,250,290]},
  wipro10k:{vb:'50 0 700 485',d:'M260 333 L110 455 L150 290 L162 245 L100 226 L78 210 L292 28 L520 103 L722 172 M520 103 L508 180',s:[260,333],f:[722,172],box:[30,156,350,240]},
  tcs10k:{vb:'55 -10 895 385',d:'M610 288 L660 302 L700 320 L712 302 L738 301 L772 312 L830 340 L856 346 L858 292 L864 262 L888 230 L918 192 L932 152 L936 118 L926 70 L920 32 L904 6 L878 2 L846 26 L816 66 L790 96 L746 124 L740 150 L744 174 L718 180 L706 192 L698 207 L650 210 L596 177 L584 204 L574 232 L558 268 L520 261 L452 244 L380 219 L325 203 L260 180 L215 160 L178 152 L162 166 L113 214 L70 258 L78 250 L118 210 L165 162 L182 156 L208 160 L246 186 L262 217 L284 262 L297 290 L291 292 L272 250 L255 210 L236 182 L262 186 L325 206 L380 222 L452 247',s:[610,288],f:[452,247]}
 };
 const PRESETS=[
+ {name:'Tuffman Bengaluru Half Marathon',cat:'21.1K',dist:'21.1',city:'Bengaluru',code:'BLR',icon:'skyline',ink:1,course:'tuff21k'},
+ {name:'Tuffman Bengaluru Half Marathon',cat:'10K',dist:'10',city:'Bengaluru',code:'BLR',icon:'skyline',ink:1},
+ {name:'Tuffman Bengaluru Half Marathon',cat:'5K',dist:'5',city:'Bengaluru',code:'BLR',icon:'skyline',ink:1},
+ {name:'Tuffman Bengaluru Half Marathon',cat:'3K',dist:'3',city:'Bengaluru',code:'BLR',icon:'skyline',ink:1},
  {name:'TCS World 10K Bengaluru',cat:'Open 10K',dist:'10',city:'Bengaluru',code:'BLR',icon:'dome',ink:0,course:'tcs10k'},
  {name:'TCS World 10K Bengaluru',cat:'Majja Run',dist:'4.2',city:'Bengaluru',code:'BLR',icon:'dome',ink:0},
  {name:'Vedanta Delhi Half Marathon',cat:'Half Marathon',dist:'21.1',city:'New Delhi',code:'DEL',icon:'gate',ink:1,course:'vdhm21k'},
@@ -429,8 +434,8 @@ function stampSVG(r,style){
 }
 function courseSVG(key){
  const c=COURSES[key];if(!c)return '';
- const [L,T,W,H]=c.box||[22,163,312,134];
- return `<svg style="position:absolute;left:${L}px;top:${T}px" width="${W}" height="${H}" viewBox="${c.vb}" aria-hidden="true"><path d="${c.d}" fill="none" stroke="#f2661d" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity=".42"/><circle cx="${c.s[0]}" cy="${c.s[1]}" r="11" fill="#f4f0e8" stroke="#f2661d" stroke-width="5" opacity=".8"/><circle cx="${c.f[0]}" cy="${c.f[1]}" r="9" fill="#f2661d" opacity=".75"/></svg>`;
+ const [L,T,W,H]=c.box||[22,163,312,134],k=c.k||1;
+ return `<svg style="position:absolute;left:${L}px;top:${T}px" width="${W}" height="${H}" viewBox="${c.vb}" aria-hidden="true"><path d="${c.d}" fill="none" stroke="#f2661d" stroke-width="${7*k}" stroke-linecap="round" stroke-linejoin="round" opacity=".42"/><circle cx="${c.s[0]}" cy="${c.s[1]}" r="${11*k}" fill="#f4f0e8" stroke="#f2661d" stroke-width="${5*k}" opacity=".8"/><circle cx="${c.f[0]}" cy="${c.f[1]}" r="${9*k}" fill="#f2661d" opacity=".75"/></svg>`;
 }
 
 /* ---------------- pages ---------------- */
@@ -675,7 +680,7 @@ async function pdfText(file){const lib=await loadPdf();const doc=await lib.getDo
  const items=tc.items.filter(i=>i.str&&i.str.trim()).map(i=>({s:i.str,x:i.transform[4],y:Math.round(i.transform[5])})).sort((a,b)=>b.y-a.y||a.x-b.x);
  const rows=[];for(const it of items){const r=rows[rows.length-1];if(r&&Math.abs(r.y-it.y)<=3)r.s+=' '+it.s;else rows.push({y:it.y,s:it.s})}return rows.map(r=>r.s.replace(/\s+/g,' ').trim()).join('\n')}
 async function ocrText(img){const T=await loadTess();const r=await T.recognize(img,'eng');return (r&&r.data&&r.data.text)||''}
-const KNOWN_RACES=[[t=>/vedan|delhi\s*half|legacy\s*moves\s*forward/i.test(t)||(/running\s*number/i.test(t)&&/half\s*\(?\s*marathon/i.test(t)&&/\b(oct|nov)[a-z]*\b/i.test(t)),'Vedanta Delhi Half Marathon'],[t=>/world\s*10\s*k|tcs\s*world|consultancy/i.test(t)||(/bengaluru|bangalore/i.test(t)&&/open\s*10\s*k|majja/i.test(t)&&/running\s*number/i.test(t)),'TCS World 10K Bengaluru'],[t=>/tata\s*mumbai|mumbai\s*marathon/i.test(t)||(/running\s*number/i.test(t)&&/marathon/i.test(t)&&/\bjan[a-z]*\b/i.test(t)),'Tata Mumbai Marathon'],[t=>/tata\s*steel|world\s*25\s*k/i.test(t)||(/kolkata/i.test(t)&&/25\s*k/i.test(t)),'Tata Steel World 25K Kolkata'],[t=>/wipro|bengaluru\s*marathon|bangalore\s*marathon/i.test(t),'Wipro Bengaluru Marathon'],[t=>/hyderabad\s*marathon/i.test(t),'Hyderabad Marathon'],[t=>/chennai\s*marathon/i.test(t),'Chennai Marathon'],[t=>/pune\s*(international\s*)?marathon/i.test(t),'Pune International Marathon'],[t=>/new\s*delhi\s*marathon/i.test(t),'New Delhi Marathon'],[t=>/ladakh\s*marathon/i.test(t),'Ladakh Marathon'],[t=>/kaveri\s*trail/i.test(t),'Kaveri Trail Marathon'],[t=>/satara/i.test(t),'Satara Hill Half Marathon'],[t=>/vasai|virar/i.test(t),'Vasai-Virar Marathon']];
+const KNOWN_RACES=[[t=>/tuff\s*man/i.test(t)||(/bengaluru\s*half\s*marathon/i.test(t)&&!/wipro/i.test(t)),'Tuffman Bengaluru Half Marathon'],[t=>/vedan|delhi\s*half|legacy\s*moves\s*forward/i.test(t)||(/running\s*number/i.test(t)&&/half\s*\(?\s*marathon/i.test(t)&&/\b(oct|nov)[a-z]*\b/i.test(t)),'Vedanta Delhi Half Marathon'],[t=>/world\s*10\s*k|tcs\s*world|consultancy/i.test(t)||(/bengaluru|bangalore/i.test(t)&&/open\s*10\s*k|majja/i.test(t)&&/running\s*number/i.test(t)),'TCS World 10K Bengaluru'],[t=>/tata\s*mumbai|mumbai\s*marathon/i.test(t)||(/running\s*number/i.test(t)&&/marathon/i.test(t)&&/\bjan[a-z]*\b/i.test(t)),'Tata Mumbai Marathon'],[t=>/tata\s*steel|world\s*25\s*k/i.test(t)||(/kolkata/i.test(t)&&/25\s*k/i.test(t)),'Tata Steel World 25K Kolkata'],[t=>/wipro|bengaluru\s*marathon|bangalore\s*marathon/i.test(t),'Wipro Bengaluru Marathon'],[t=>/hyderabad\s*marathon/i.test(t),'Hyderabad Marathon'],[t=>/chennai\s*marathon/i.test(t),'Chennai Marathon'],[t=>/pune\s*(international\s*)?marathon/i.test(t),'Pune International Marathon'],[t=>/new\s*delhi\s*marathon/i.test(t),'New Delhi Marathon'],[t=>/ladakh\s*marathon/i.test(t),'Ladakh Marathon'],[t=>/kaveri\s*trail/i.test(t),'Kaveri Trail Marathon'],[t=>/satara/i.test(t),'Satara Hill Half Marathon'],[t=>/vasai|virar/i.test(t),'Vasai-Virar Marathon']];
 const MONTHS='jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec';
 /* does the text read like a running race certificate? needs at least two kinds of clue */
 function looksLikeRace(t){t=String(t||'');if(KNOWN_RACES.some(([ok])=>ok(t)))return true;
@@ -714,6 +719,7 @@ function parseCert(all,exact,holder){
 }
 function matchPreset(race,cat,dist){
  const t=(race+' '+cat).toLowerCase(),d=parseFloat(dist)||0,pick=(n,c)=>PRESETS.find(p=>p.name===n&&p.cat===c);
+ if(/tuff\s*man|bengaluru half marathon/.test(t)&&!/wipro/.test(t))return pick('Tuffman Bengaluru Half Marathon',d>15||/21|half/.test(cat.toLowerCase())?'21.1K':d>7||/10/.test(cat)?'10K':d>3.5||/\b5/.test(cat)?'5K':'3K');
  if(/tcs|world 10k/.test(t))return pick('TCS World 10K Bengaluru',d&&d<7||/majja/.test(t)?'Majja Run':'Open 10K');
  if(/wipro/.test(t))return pick('Wipro Bengaluru Marathon',d>30?'Full Marathon':d>15?'Half Marathon':'10K');
  if(/vedanta|delhi half/.test(t))return pick('Vedanta Delhi Half Marathon','Half Marathon');
