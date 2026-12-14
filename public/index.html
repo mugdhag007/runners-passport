@@ -41,12 +41,11 @@ body{overflow:hidden;font-family:Archivo,system-ui,sans-serif;color:#3a3630;-web
 .face.clone{pointer-events:none}
 .face.clone::after{display:none}
 .face.clone>.shade,.leaf.bending>.face>.shade{background:#3c2814}
-.leaf.bending>.face::after{opacity:0}
 .face{position:absolute;inset:0;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#f4f0e8;border-radius:0 6px 6px 0}
 .face.front{transform:translateZ(.15px)}
 .face.back{transform:rotateY(180deg) translateZ(.15px);border-radius:6px 0 0 6px}
 .leaf[data-side=f]>.face.back,.leaf[data-side=b]>.face.front{pointer-events:none}
-.face.front::after,.face.back::after{content:"";position:absolute;top:0;bottom:0;width:16%;pointer-events:none;z-index:5}
+.face.front::after,.face.back::after{content:"";position:absolute;top:0;bottom:0;width:13.5%;pointer-events:none;z-index:5}
 .face.front::after{left:0;background:linear-gradient(to right,rgba(40,25,10,.10),transparent)}
 .face.back::after{right:0;background:linear-gradient(to left,rgba(40,25,10,.10),transparent)}
 .face.cover{background:#0f0f10;border-radius:8px 18px 18px 8px}
@@ -302,7 +301,7 @@ html,body{background:#ede4d4}
 .gl{background:linear-gradient(112deg,transparent 30%,rgba(255,246,236,.16) 44%,rgba(255,246,236,.05) 52%,transparent 64%);background-size:260% 100%;background-position:var(--sx,60%) 0;mix-blend-mode:screen}
 .face.cover{box-shadow:inset 0 0 0 1px rgba(255,255,255,.05),inset 0 1px 0 rgba(255,255,255,.08)}
 /* ---- page block thickness ---- */
-.stk{position:absolute;top:0;width:var(--w);height:var(--h);background:#efe9dd;pointer-events:none;transform:translateZ(-.8px)}
+.stk{position:absolute;top:0;width:var(--w);height:var(--h);background:#efe9dd;pointer-events:none;transform:translateZ(-.8px);transition:opacity .35s}
 .stk.R{left:50%;border-radius:0 12px 12px 0}
 .stk.L{left:0;border-radius:12px 0 0 12px}
 </style>
@@ -541,13 +540,13 @@ function pDetails(r,pn){
 
 /* ---------------- desk ---------------- */
 function stackShadow(n,dir,board){const t=Math.round(Math.min(9,2+n*.42)),a=[];for(let k=1;k<=t;k++)a.push(`0 ${(k*.85).toFixed(2)}px 0 ${k%2?'#e6dece':'#d3c8b4'}`);
- if(board)a.push(`0 ${((t+1)*.85+1.6).toFixed(2)}px 0 #141415`);a.push(`${dir*4}px ${t+12}px 22px -8px rgba(40,10,0,.5)`);return a.join(',')}
+ a.push(`${dir*4}px ${t+12}px 22px -8px rgba(40,10,0,.5)`);return a.join(',')}
 let stkKey='';
 function updateDesk(){const n=leaves.length;if(!n)return;let r=0,left=0;for(const l of leaves){if(l.a>-1.5)r++;else if(l.a<-178.5)left++}const key=r+'/'+left;
  const c0=leaves[0];book.style.setProperty('--sx',(60+(c0?c0.a:0)/3).toFixed(1)+'%');
  if(key===stkKey)return;stkKey=key;const R=book.querySelector('.stk.R'),Lf=book.querySelector('.stk.L');
- if(R){R.style.display=r?'':'none';R.style.boxShadow=r?stackShadow(n*.5,1,leaves[n-1].a>-1.5):''}
- if(Lf){Lf.style.display=left?'':'none';Lf.style.boxShadow=left?stackShadow(n*.5,-1,true):''}}
+ if(R){R.style.opacity=r?1:0;R.style.boxShadow=r?stackShadow(n*.5,1,leaves[n-1].a>-1.5):''}
+ if(Lf){Lf.style.opacity=left?1:0;Lf.style.boxShadow=left?stackShadow(n*.5,-1,true):''}}
 function drawTrack(){const tk=$('#tk');if(!tk||tk.firstChild)return;
  const W=1600,H=900,cx=800,cy=450,lanes=4,gap=24,r0=300,st=640;let d='';
  for(let i=0;i<lanes;i++){const r=r0+i*gap,hx=st/2;d+=`<path d="M${cx-hx} ${cy-r}H${cx+hx}A${r} ${r} 0 0 1 ${cx+hx} ${cy+r}H${cx-hx}A${r} ${r} 0 0 1 ${cx-hx} ${cy-r}Z"/>`}
