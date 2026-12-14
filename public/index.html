@@ -40,7 +40,8 @@ body{overflow:hidden;font-family:Archivo,system-ui,sans-serif;color:#3a3630;-web
 .leaf.bending .segb{display:block}
 .face.clone{pointer-events:none}
 .face.clone::after{display:none}
-.face.clone>.shade{background:#3c2814}
+.face.clone>.shade,.leaf.bending>.face>.shade{background:#3c2814}
+.leaf.bending>.face::after{opacity:0}
 .face{position:absolute;inset:0;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#f4f0e8;border-radius:0 6px 6px 0}
 .face.front{transform:translateZ(.15px)}
 .face.back{transform:rotateY(180deg) translateZ(.15px);border-radius:6px 0 0 6px}
@@ -539,14 +540,14 @@ function pDetails(r,pn){
 
 
 /* ---------------- desk ---------------- */
-function stackShadow(n,dir,board){const t=Math.round(Math.min(9,2+n*.42)),a=[];for(let k=1;k<=t;k++)a.push(`${(dir*k*.5).toFixed(1)}px ${(k*.85).toFixed(2)}px 0 ${k%2?'#e6dece':'#d3c8b4'}`);
- if(board)a.push(`${(dir*(t+1)*.5).toFixed(1)}px ${((t+1)*.85+1.6).toFixed(2)}px 0 #141415`);a.push(`${dir*4}px ${t+12}px 22px -8px rgba(40,10,0,.5)`);return a.join(',')}
+function stackShadow(n,dir,board){const t=Math.round(Math.min(9,2+n*.42)),a=[];for(let k=1;k<=t;k++)a.push(`0 ${(k*.85).toFixed(2)}px 0 ${k%2?'#e6dece':'#d3c8b4'}`);
+ if(board)a.push(`0 ${((t+1)*.85+1.6).toFixed(2)}px 0 #141415`);a.push(`${dir*4}px ${t+12}px 22px -8px rgba(40,10,0,.5)`);return a.join(',')}
 let stkKey='';
 function updateDesk(){const n=leaves.length;if(!n)return;let r=0,left=0;for(const l of leaves){if(l.a>-1.5)r++;else if(l.a<-178.5)left++}const key=r+'/'+left;
  const c0=leaves[0];book.style.setProperty('--sx',(60+(c0?c0.a:0)/3).toFixed(1)+'%');
  if(key===stkKey)return;stkKey=key;const R=book.querySelector('.stk.R'),Lf=book.querySelector('.stk.L');
- if(R){R.style.display=r?'':'none';R.style.boxShadow=r?stackShadow(Math.max(0,r-1),1,leaves[n-1].a>-1.5):''}
- if(Lf){Lf.style.display=left?'':'none';Lf.style.boxShadow=left?stackShadow(Math.max(0,left-1),-1,true):''}}
+ if(R){R.style.display=r?'':'none';R.style.boxShadow=r?stackShadow(n*.5,1,leaves[n-1].a>-1.5):''}
+ if(Lf){Lf.style.display=left?'':'none';Lf.style.boxShadow=left?stackShadow(n*.5,-1,true):''}}
 function drawTrack(){const tk=$('#tk');if(!tk||tk.firstChild)return;
  const W=1600,H=900,cx=800,cy=450,lanes=4,gap=24,r0=300,st=640;let d='';
  for(let i=0;i<lanes;i++){const r=r0+i*gap,hx=st/2;d+=`<path d="M${cx-hx} ${cy-r}H${cx+hx}A${r} ${r} 0 0 1 ${cx+hx} ${cy+r}H${cx-hx}A${r} ${r} 0 0 1 ${cx-hx} ${cy-r}Z"/>`}
@@ -604,7 +605,7 @@ function apply(){
     px+=l.sw*Math.cos(ph*R);pz-=l.sw*Math.sin(ph*R);
     const sh=Math.min(.2,Math.abs(Math.sin(A*R))*.07+Math.abs(th)/amp*.75),[cf,cb]=l.cs[k];
     if(cf)cf.style.opacity=A>-90?sh.toFixed(3):0;if(cb)cb.style.opacity=A<=-90?sh.toFixed(3):0}
-   if(l.sf)l.sf.style.opacity=l.a>-90?Math.min(.3,+o+.04):0;if(l.sb)l.sb.style.opacity=l.a<=-90?Math.min(.3,+o+.04):0}
+   const s0=(Math.abs(Math.sin(l.a*R))*.07).toFixed(3);if(l.sf)l.sf.style.opacity=l.a>-90?s0:0;if(l.sb)l.sb.style.opacity=l.a<=-90?s0:0}
  }
  const p0=leaves[0]?-leaves[0].a/180:0,pN=n?-leaves[n-1].a/180:0,open=Math.min(1,p0)*(1-pN);
  const tilt=reduce?0:18*(1-open),tw=(pN>.5?1.4:-1.4)*(1-open);
