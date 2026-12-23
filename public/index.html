@@ -281,14 +281,14 @@ a.cbtn{text-decoration:none}
 .keep .k1{background:#f2661d;color:#fff}.keep .k2{background:#2a2a2c;color:#fff}.keep .k3{background:none;color:#9a948b;margin-left:auto}
 @media (prefers-reduced-motion:reduce){.slam,.thud{animation:none}.veil,.sheet{transition:none}}
 
-/* trial stamps */
-.slot.is-trial .stamp{opacity:var(--fade,1);filter:grayscale(.55) contrast(.9)}
-.slot.is-trial .trialmark{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-14deg);padding:3px 12px 2px;border:2.5px solid #c4462c;border-radius:4px;font:900 22px/1 Archivo,sans-serif;letter-spacing:5px;color:#c4462c;opacity:.82;mix-blend-mode:multiply;pointer-events:none}
-.trialnote{position:absolute;left:0;right:0;bottom:30px;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center}
-.trialnote .tn-hand{margin:0;font:400 19px/1 'Nanum Pen Script',cursive;color:#c4462c;transform:rotate(-2deg)}
-.trialnote .tn-lab{font-size:9.5px;letter-spacing:1.5px;color:#a89f91}
-.trialnote .tn-go{margin-top:3px;border:1px solid #d9cdbd;background:#fff;border-radius:999px;padding:6px 12px;min-height:30px;font:700 10.5px 'Space Mono',monospace;letter-spacing:.3px;color:#1b1b1d;cursor:pointer}
-.trialnote .tn-go:hover{border-color:#f2661d;color:#f2661d}
+/* hand-added stamps */
+.slot.is-trial .stamp{opacity:var(--fade,1);filter:grayscale(.45)}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.seg button{min-height:44px;border:1.5px solid #e7e0d7;background:#fff;border-radius:10px;font:600 14px Archivo,sans-serif;color:#1b1b1d;cursor:pointer;transition:background .15s,border-color .15s}
+.seg button:hover{border-color:#cfc4b6}
+.seg button[aria-pressed=true]{background:#0f0f10;border-color:#0f0f10;color:#fff}
+.acts.hand{margin-top:8px}.acts.hand .go{width:100%}
+.acts.hand .go:disabled{opacity:.4;cursor:not-allowed}
 .trial-link{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin:12px 0 0;padding:10px;min-height:44px;border:0;background:none;font:12.5px 'Space Mono',monospace;color:#8b8277;cursor:pointer}
 .trial-link b{color:#1b1b1d;font-weight:700;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#f2661d}
 .trial-link:hover b{color:#f2661d}
@@ -506,13 +506,13 @@ function pID(){
 }
 function mrz(r,n){const nm=String(profile.name||'RUNNER').toUpperCase().replace(/[^A-Z]/g,'').slice(0,12)||'RUNNER';return esc(`P<<${nm}<<<<<${r?(r.code||'RUN')+(r.year||''):'<<<<<<<'}<<<<${String(n).padStart(4,'0')}<<<<`)}
 function trialNote(r){const d=trialLeft(r);
- return `<div class="trialnote"><p class="tn-hand">Better run it to make it stick!</p><div class="tn-lab">TRIAL STAMP · FADES ${d<=1?'TOMORROW':'IN '+d+' DAYS'}</div>${VIEW?'':`<button type="button" class="tn-go" data-realize="${sid(r.id)}">Ran it? Add the certificate</button>`}</div>`}
+ return `<div style="position:absolute;left:0;right:0;bottom:38px;text-align:center;font-size:9.5px;letter-spacing:1.5px;color:#a89f91">ADDED BY HAND · FADES ${d<=1?'TOMORROW':'IN '+d+' DAYS'}</div>`}
 function pStamp(r,i,pn){
  return `<div class="face back"><div class="pg"><div class="dots"></div>
  <div class="mrz">${mrz(r,i+1)}</div>
  <div class="stno">— STAMP ${String(i+1).padStart(2,'0')} —</div>
  ${r?courseSVG(r.course||(matchPreset(r.name,r.cat,r.dist)||{}).course):''}
- ${r?`<div class="slot${isTrial(r)?' is-trial':r.verified?'':' is-self'}${pendingStamp===sid(r.id)?' pending':''}" data-slot="${sid(r.id)}" style="cursor:default${isTrial(r)?`;--fade:${(.3+.7*Math.min(1,trialLeft(r)/TRIAL_DAYS)).toFixed(2)}`:''}">${stampSVG(r)}${isTrial(r)?'<span class="trialmark" aria-hidden="true">TRIAL</span>':''}</div><button class="rm" data-rm="${sid(r.id)}" aria-label="Delete stamp" title="Delete stamp"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button>`:`<button class="slot" data-slot="new" aria-label="Add a race stamp"><span class="hint">+<br>tap to stamp<br>a race</span></button>`}
+ ${r?`<div class="slot${isTrial(r)?' is-trial':r.verified?'':' is-self'}${pendingStamp===sid(r.id)?' pending':''}" data-slot="${sid(r.id)}" style="cursor:default${isTrial(r)?`;--fade:${(.3+.7*Math.min(1,trialLeft(r)/TRIAL_DAYS)).toFixed(2)}`:''}">${stampSVG(r)}</div><button class="rm" data-rm="${sid(r.id)}" aria-label="Delete stamp" title="Delete stamp"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button>`:`<button class="slot" data-slot="new" aria-label="Add a race stamp"><span class="hint">+<br>tap to stamp<br>a race</span></button>`}
  ${r?(isTrial(r)?trialNote(r):r.verified?'<div style="position:absolute;left:0;right:0;bottom:38px;text-align:center;font-size:9.5px;letter-spacing:1.5px;color:#f2661d">✓ VERIFIED WITH CERTIFICATE</div>':'<div style="position:absolute;left:0;right:0;bottom:38px;text-align:center;font-size:9.5px;letter-spacing:1.5px;color:#a89f91">SELF-REPORTED</div>'):''}
  <div class="pnum">${String(pn).padStart(2,'0')}</div></div><div class="shade"></div></div>`;
 }
@@ -682,7 +682,6 @@ book.addEventListener('change',async e=>{const el=e.target;if(VIEW||!el.dataset.
 book.addEventListener('click',e=>{
  const rm=e.target.closest('[data-rm]');
  if(rm){if(rm.dataset.sure){const id=rm.dataset.rm;races=races.filter(x=>sid(x.id)!==id);lsSet();build();const c=API.creds();if(c)queued('r'+id,()=>API.req('DELETE',API.url(c,'&race='+id)))}else{rm.dataset.sure=1;rm.classList.add('sure');rm.title='Tap again to delete';rm.setAttribute('aria-label','Tap again to delete stamp');setTimeout(()=>{if(rm.isConnected){delete rm.dataset.sure;rm.classList.remove('sure');rm.title='Delete stamp';rm.setAttribute('aria-label','Delete stamp')}},3000)}return}
- if(!VIEW&&e.target.closest('[data-realize]')){openPicker();return}
  if(!VIEW&&e.target.closest('[data-slot="new"]'))openPicker();
 });
 
@@ -782,7 +781,7 @@ function openPicker(){
   <span class="browse"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>Choose file</span>
  </label>
  <div class="tip"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.2 1 2.3h6c0-1.1.4-1.8 1-2.3A7 7 0 0 0 12 2z"/></svg><span>The PDF from your race’s email reads best. Photos work too, just keep it flat and well lit.</span></div>
- <button type="button" class="trial-link" id="pktrial"><span>No certificate yet?</span> <b>Try a trial stamp</b><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+ <button type="button" class="trial-link" id="pktrial"><span>No certificate yet?</span> <b>Add a race by hand</b><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
  <button type="button" class="pk-x" id="pkno" aria-label="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>`;
  showVeil();
  const dz=sheet().querySelector('#drop'),inp=sheet().querySelector('#cf');
@@ -791,7 +790,7 @@ function openPicker(){
  dz.addEventListener('dragleave',()=>dz.classList.remove('over'));
  dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('over');const f=e.dataTransfer.files[0];if(f)readCert(f)});
  sheet().querySelector('#pkno').onclick=closePicker;
- sheet().querySelector('#pktrial').onclick=()=>manualForm(null,null,true);
+ sheet().querySelector('#pktrial').onclick=handForm;
  setTimeout(()=>inp.focus(),60);
 }
 function readingView(thumb,step){sheet().classList.remove('wide');
@@ -872,6 +871,22 @@ function confirmCard(rd){
   addRace({name:draft.race.trim(),cat:draft.cat.trim(),dist:draft.dist.replace(/[^0-9.]/g,''),year:draft.year,city:p.city||'',code:p.code||'RUN',icon:p.icon,ink:p.ink,course:p.course||'',verified,proof:draft.proof||'',unit:draft.unit||'km',distance:draft.dist?draft.dist.replace(/[^0-9.]/g,'')+' '+(draft.unit||'km'):'',time:draft.time.trim(),bib:draft.bib.trim(),pace:(p=>p?p+' /'+(draft.unit||'km'):'')(paceOf(draft.time,draft.dist))})};
  render();
 }
+const HAND_D=[['5K','5','5K'],['10K','10','10K'],['Half','21.1','Half Marathon'],['Full','42.2','Full Marathon']];
+function handForm(){
+ const d={name:'',i:-1};
+ sheet().innerHTML=`<div class="pk-kick">New stamp · ${String(races.length+1).padStart(2,'0')}</div><h2 id="pkTitle">Add a race by hand</h2><p class="sub">No certificate? You can still try it. Stamps added by hand aren’t verified, and they fade away in ${TRIAL_DAYS} days.</p>
+ <label class="f"><span>Race name</span><input id="hn" maxlength="34" placeholder="e.g. Sunday Sunrise Run" autocomplete="off"></label>
+ <div class="f"><span id="hdl">Distance</span><div class="seg" role="group" aria-labelledby="hdl">${HAND_D.map((x,i)=>`<button type="button" data-i="${i}" aria-pressed="false">${x[0]}</button>`).join('')}</div></div>
+ <div class="acts hand"><button type="button" class="go" id="hgo">Stamp it</button></div>
+ <button type="button" class="pk-x" id="pkno" aria-label="Back"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>`;
+ const sh=sheet(),nm=sh.querySelector('#hn'),go=sh.querySelector('#hgo');
+ const upd=()=>{go.disabled=!(d.name.trim()&&d.i>=0)};upd();
+ nm.oninput=()=>{d.name=nm.value;upd()};
+ sh.querySelector('.seg').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;d.i=+b.dataset.i;sh.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));upd()};
+ sh.querySelector('#pkno').onclick=openPicker;
+ go.onclick=()=>{if(go.disabled)return;const [,km,cat]=HAND_D[d.i];const p=matchPreset(d.name,cat,km)||{icon:'shoe',ink:0,code:'RUN',course:''};
+  addRace({name:d.name.trim(),cat,dist:km,year:String(new Date().getFullYear()),city:p.city||'',code:p.code||'RUN',icon:p.icon,ink:p.ink,course:p.course||'',verified:false,trial:true,exp:Date.now()+TRIAL_DAYS*DAY,distance:km+' km',time:'',bib:'',pace:''}).then(()=>toast('Added by hand. It fades in '+TRIAL_DAYS+' days.'))};
+ setTimeout(()=>nm.focus(),60)}
 function manualForm(pre,note,trial){
  draft={name:'',cat:'',dist:'',year:String(new Date().getFullYear()),proof:(pre&&pre.proof)||''};
  sheet().innerHTML=(trial?`<div class="pk-kick">Trial stamp</div><h2 id="pkTitle">Try a trial stamp</h2><p class="sub">Haven’t run one yet? Pick a race and see how it looks in your passport. Trial stamps aren’t verified, and they fade away in ${TRIAL_DAYS} days. Run the race to make it stay.</p>`:`<h2 id="pkTitle">Add it yourself</h2><p class="sub">${esc(note||'Without a certificate the stamp is marked self-reported.')}</p>`)+`
