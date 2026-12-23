@@ -776,7 +776,7 @@ function openPicker(){
  if(!String(profile.name||'').trim())return nameFirst();
  lastFocus=document.activeElement;
  sheet().classList.remove('wide');
- sheet().innerHTML=`<div class="pk-kick">New stamp · ${String(races.length+1).padStart(2,'0')}</div><h2 id="pkTitle">Add a race</h2><p class="sub">Upload the finisher or participation certificate from your race. We’ll read it and stamp your passport. That’s how we know you ran it.</p>
+ sheet().innerHTML=`<h2 id="pkTitle">Add a race</h2><p class="sub">Upload the finisher or participation certificate from your race. We’ll read it and stamp your passport. That’s how we know you ran it.</p>
  <label class="drop2" id="drop"><input type="file" id="cf" accept="application/pdf,image/jpeg,image/png,image/webp">
   <div class="docs" aria-hidden="true"><div class="pp a"><i></i><i></i><i></i><i></i></div><div class="pp b"><i></i><i></i><i></i><i></i></div></div>
   <b>Drop your certificate here</b>
@@ -875,7 +875,7 @@ function confirmCard(rd){
 }
 function handForm(){
  const d={name:''};
- sheet().innerHTML=`<div class="pk-kick">New stamp · ${String(races.length+1).padStart(2,'0')}</div><h2 id="pkTitle">Add a race by hand</h2><p class="sub">No certificate? You can still try it. Stamps added by hand aren’t verified, and they fade away in ${TRIAL_DAYS} days.</p>
+ sheet().innerHTML=`<h2 id="pkTitle">Add a race by hand</h2><p class="sub">No certificate? You can still try it. Stamps added by hand aren’t verified, and they fade away in ${TRIAL_DAYS} days.</p>
  <label class="f"><span>Race name</span><input id="hn" maxlength="34" placeholder="e.g. Sunday Sunrise Run" autocomplete="off"></label>
  <label class="f"><span>Distance</span><span class="unitin"><input id="hd" inputmode="decimal" maxlength="6" placeholder="e.g. 15" autocomplete="off"><em>km</em></span></label>
  <div class="acts hand"><button type="button" class="go" id="hgo">Stamp it</button></div>
