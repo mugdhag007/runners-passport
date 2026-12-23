@@ -23,7 +23,7 @@ module.exports = async (req, res) => {
       const p = await L.db.getPassport(id);
       if (p) {
         const name = String((p.profile && (p.profile.given || p.profile.name)) || '').trim().split(/\s+/)[0];
-        const n = await L.db.countRaces(id);
+        const n = (await L.db.listRaces(id)).filter(r => L.live(r) && !r.trial).length;
         title = (name ? name + "'s" : 'A') + " Runner's Passport";
         desc = n + (n === 1 ? ' race' : ' races') + ' stamped. Flip through it, then make your own.';
       }

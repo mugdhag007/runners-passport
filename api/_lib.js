@@ -37,12 +37,17 @@ function cleanProfile(p) {
   if (typeof p.photo === 'string' && p.photo.startsWith('data:image/') && p.photo.length < 350000) out.photo = p.photo;
   return out;
 }
+const TRIAL_MS = 10 * 24 * 3600 * 1000;
+const live = r => !(r && r.trial && Number(r.exp) < Date.now());
 function cleanRace(r) {
   if (!r || typeof r !== 'object') return null;
   const keep = ['id', 'name', 'cat', 'dist', 'distance', 'year', 'city', 'code', 'icon', 'ink', 'course', 'verified',
-    'time', 'bib', 'pace', 'unit', 'felt', 'rot', 'inkA', 'inkLo', 'style', 'created'];
+    'time', 'bib', 'pace', 'unit', 'felt', 'rot', 'inkA', 'inkLo', 'style', 'created', 'trial', 'exp'];
   const out = {};
   for (const k of keep) if (r[k] !== undefined) out[k] = typeof r[k] === 'string' ? r[k].slice(0, k === 'felt' ? 400 : 80) : r[k];
+  // trial stamps: never verified, and gone 10 days after they were made
+  if (out.trial) { out.trial = true; out.verified = false; const max = Date.now() + TRIAL_MS; out.exp = Math.min(Number(out.exp) || max, max); }
+  else { delete out.trial; delete out.exp; }
   if (JSON.stringify(out).length > 6000) return null;
   return out;
 }
@@ -133,4 +138,4 @@ async function owner(req, id) {
 
 const send = (res, code, data) => { res.statusCode = code; res.setHeader('Content-Type', 'application/json'); res.setHeader('Cache-Control', 'no-store'); res.end(JSON.stringify(data)); };
 
-module.exports = { ID_RE, RACE_RE, MAX_RACES, newId, newToken, sha, ipHash, cleanProfile, cleanRace, cleanProof, db, owner, send };
+module.exports = { live, TRIAL_MS, ID_RE, RACE_RE, MAX_RACES, newId, newToken, sha, ipHash, cleanProfile, cleanRace, cleanProof, db, owner, send };

@@ -280,6 +280,18 @@ a.cbtn{text-decoration:none}
 .keep button,.keep a{height:34px;padding:0 13px;border-radius:99px;border:0;font:700 12px Archivo,sans-serif;cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
 .keep .k1{background:#f2661d;color:#fff}.keep .k2{background:#2a2a2c;color:#fff}.keep .k3{background:none;color:#9a948b;margin-left:auto}
 @media (prefers-reduced-motion:reduce){.slam,.thud{animation:none}.veil,.sheet{transition:none}}
+
+/* trial stamps */
+.slot.is-trial .stamp{opacity:var(--fade,1);filter:grayscale(.55) contrast(.9)}
+.slot.is-trial .trialmark{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-14deg);padding:3px 12px 2px;border:2.5px solid #c4462c;border-radius:4px;font:900 22px/1 Archivo,sans-serif;letter-spacing:5px;color:#c4462c;opacity:.82;mix-blend-mode:multiply;pointer-events:none}
+.trialnote{position:absolute;left:0;right:0;bottom:30px;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center}
+.trialnote .tn-hand{margin:0;font:400 19px/1 'Nanum Pen Script',cursive;color:#c4462c;transform:rotate(-2deg)}
+.trialnote .tn-lab{font-size:9.5px;letter-spacing:1.5px;color:#a89f91}
+.trialnote .tn-go{margin-top:3px;border:1px solid #d9cdbd;background:#fff;border-radius:999px;padding:6px 12px;min-height:30px;font:700 10.5px 'Space Mono',monospace;letter-spacing:.3px;color:#1b1b1d;cursor:pointer}
+.trialnote .tn-go:hover{border-color:#f2661d;color:#f2661d}
+.trial-link{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin:12px 0 0;padding:10px;min-height:44px;border:0;background:none;font:12.5px 'Space Mono',monospace;color:#8b8277;cursor:pointer}
+.trial-link b{color:#1b1b1d;font-weight:700;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#f2661d}
+.trial-link:hover b{color:#f2661d}
 </style>
 </head>
 <body>
@@ -356,7 +368,7 @@ function ensureNames(){if(!profile.given&&!profile.surname&&profile.name){const 
 const toSec=t=>{const p=String(t||'').split(':').map(Number);if(!p.length||p.some(isNaN))return 0;return p.length===3?p[0]*3600+p[1]*60+p[2]:p.length===2?p[0]*60+p[1]:0};
 const fmtT=s=>{const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return [h,m,x].map(v=>String(v).padStart(2,'0')).join(':')};
 const CATS=[['5K',4.5,5.5],['10K',9.5,10.5],['HALF MARATHON',20.8,21.4],['FULL MARATHON',41.9,42.5]];
-function bests(){const o={};for(const [n,lo,hi] of CATS){let b=0;for(const r of races){const km=parseFloat(String(r.dist||r.distance||'').replace(/[^0-9.]/g,''))*(r.unit==='mi'?1.609:1);const t=toSec(r.time);if(km>=lo&&km<=hi&&t&&(!b||t<b))b=t}o[n]=b?fmtT(b):'—'}return o}
+function bests(){const o={};for(const [n,lo,hi] of CATS){let b=0;for(const r of realRaces()){const km=parseFloat(String(r.dist||r.distance||'').replace(/[^0-9.]/g,''))*(r.unit==='mi'?1.609:1);const t=toSec(r.time);if(km>=lo&&km<=hi&&t&&(!b||t<b))b=t}o[n]=b?fmtT(b):'—'}return o}
 let races=[];
 /* ---------------- web storage: no login ----------------
    A passport is created on the server the first time you save anything.
@@ -381,6 +393,12 @@ const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sid=v=>String(v||'').replace(/[^a-zA-Z0-9]/g,'').slice(0,40)||'x';
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const TRIAL_DAYS=10,DAY=86400000;
+const isTrial=r=>!!(r&&r.trial);
+const trialLeft=r=>Math.max(0,Math.ceil(((+r.exp||0)-Date.now())/DAY));
+const realRaces=()=>races.filter(r=>!isTrial(r));
+function purgeTrials(){const gone=races.filter(r=>isTrial(r)&&(+r.exp||0)<Date.now());if(!gone.length)return false;races=races.filter(r=>!gone.includes(r));lsSet();
+ const c=!VIEW&&API.creds();if(c)gone.forEach(r=>{const id=sid(r.id);queued('r'+id,()=>API.req('DELETE',API.url(c,'&race='+id)))});return true}
 function lsGet(){if(VIEW)return;try{const j=JSON.parse(localStorage.getItem(LS_KEY)||'null');if(j){profile={...profile,...(j.profile||{})};races=Array.isArray(j.races)?j.races:[]}}catch(e){}}
 function lsSet(){if(VIEW)return;try{localStorage.setItem(LS_KEY,JSON.stringify({profile,races:races.map(r=>{const {proof,...x}=r;return x})}))}catch(e){}}
 
@@ -468,7 +486,7 @@ function pInsideCover(){
  <div class="pnum">00</div></div><div class="shade"></div></div>`;
 }
 function mrzData(){ensureNames();const sn=String(profile.surname||'').toUpperCase().replace(/[^A-Z]/g,'')||'RUNNER',gn=String(profile.given||'').toUpperCase().replace(/[^A-Z]/g,'');const city=String(profile.city||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,3)||'RUN';const first=races.length?String(races[0].year||'').slice(0,4):'';
- const l1=('P<RUN'+sn+'<<'+gn).padEnd(36,'<').slice(0,36),l2=('0001<'+city+'<'+first+'<<<'+String(races.length).padStart(2,'0')).padEnd(36,'<').slice(0,36);return esc(l1)+'<br>'+esc(l2)}
+ const l1=('P<RUN'+sn+'<<'+gn).padEnd(36,'<').slice(0,36),l2=('0001<'+city+'<'+first+'<<<'+String(realRaces().length).padStart(2,'0')).padEnd(36,'<').slice(0,36);return esc(l1)+'<br>'+esc(l2)}
 function pID(){
  ensureNames();const B=bests();
  const ed=(k,l,ml)=>`<label class="dl"><span>${l}</span><input class="dv" data-k="p:${k}" maxlength="${ml}" value="${esc(profile[k])}"></label>`;
@@ -479,7 +497,7 @@ function pID(){
  <div style="position:absolute;left:34px;right:32px;top:52px;display:flex;flex-direction:column;gap:13px">
   ${ed('surname','SURNAME',24)}${ed('given','GIVEN NAME',30)}
   <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">${ed('city','HOME CITY',20)}<div class="bloodf">${ed('blood','BLOOD GROUP',6)}</div></div>
-  <div data-bind="stamps">${ro('STAMPS',String(races.length).padStart(2,'0'))}</div>
+  <div data-bind="stamps">${ro('STAMPS',String(realRaces().length).padStart(2,'0'))}</div>
   <div style="margin-top:4px;font-size:10px;letter-spacing:1.5px;color:#f2661d">BEST TIMES</div>
   <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:-6px">${ro('5K',B['5K'],'5K')}${ro('10K',B['10K'],'10K')}${ro('HALF MARATHON',B['HALF MARATHON'],'HALF MARATHON')}${ro('FULL MARATHON',B['FULL MARATHON'],'FULL MARATHON')}</div>
  </div>
@@ -487,13 +505,15 @@ function pID(){
  <div class="pnum">01</div></div><div class="shade"></div></div>`;
 }
 function mrz(r,n){const nm=String(profile.name||'RUNNER').toUpperCase().replace(/[^A-Z]/g,'').slice(0,12)||'RUNNER';return esc(`P<<${nm}<<<<<${r?(r.code||'RUN')+(r.year||''):'<<<<<<<'}<<<<${String(n).padStart(4,'0')}<<<<`)}
+function trialNote(r){const d=trialLeft(r);
+ return `<div class="trialnote"><p class="tn-hand">Better run it to make it stick!</p><div class="tn-lab">TRIAL STAMP · FADES ${d<=1?'TOMORROW':'IN '+d+' DAYS'}</div>${VIEW?'':`<button type="button" class="tn-go" data-realize="${sid(r.id)}">Ran it? Add the certificate</button>`}</div>`}
 function pStamp(r,i,pn){
  return `<div class="face back"><div class="pg"><div class="dots"></div>
  <div class="mrz">${mrz(r,i+1)}</div>
  <div class="stno">— STAMP ${String(i+1).padStart(2,'0')} —</div>
  ${r?courseSVG(r.course||(matchPreset(r.name,r.cat,r.dist)||{}).course):''}
- ${r?`<div class="slot${r.verified?'':' is-self'}${pendingStamp===sid(r.id)?' pending':''}" data-slot="${sid(r.id)}" style="cursor:default">${stampSVG(r)}</div><button class="rm" data-rm="${sid(r.id)}" aria-label="Delete stamp" title="Delete stamp"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button>`:`<button class="slot" data-slot="new" aria-label="Add a race stamp"><span class="hint">+<br>tap to stamp<br>a race</span></button>`}
- ${r?(r.verified?'<div style="position:absolute;left:0;right:0;bottom:38px;text-align:center;font-size:9.5px;letter-spacing:1.5px;color:#f2661d">✓ VERIFIED WITH CERTIFICATE</div>':'<div style="position:absolute;left:0;right:0;bottom:38px;text-align:center;font-size:9.5px;letter-spacing:1.5px;color:#a89f91">SELF-REPORTED</div>'):''}
+ ${r?`<div class="slot${isTrial(r)?' is-trial':r.verified?'':' is-self'}${pendingStamp===sid(r.id)?' pending':''}" data-slot="${sid(r.id)}" style="cursor:default${isTrial(r)?`;--fade:${(.3+.7*Math.min(1,trialLeft(r)/TRIAL_DAYS)).toFixed(2)}`:''}">${stampSVG(r)}${isTrial(r)?'<span class="trialmark" aria-hidden="true">TRIAL</span>':''}</div><button class="rm" data-rm="${sid(r.id)}" aria-label="Delete stamp" title="Delete stamp"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button>`:`<button class="slot" data-slot="new" aria-label="Add a race stamp"><span class="hint">+<br>tap to stamp<br>a race</span></button>`}
+ ${r?(isTrial(r)?trialNote(r):r.verified?'<div style="position:absolute;left:0;right:0;bottom:38px;text-align:center;font-size:9.5px;letter-spacing:1.5px;color:#f2661d">✓ VERIFIED WITH CERTIFICATE</div>':'<div style="position:absolute;left:0;right:0;bottom:38px;text-align:center;font-size:9.5px;letter-spacing:1.5px;color:#a89f91">SELF-REPORTED</div>'):''}
  <div class="pnum">${String(pn).padStart(2,'0')}</div></div><div class="shade"></div></div>`;
 }
 function pDetails(r,pn){
@@ -662,6 +682,7 @@ book.addEventListener('change',async e=>{const el=e.target;if(VIEW||!el.dataset.
 book.addEventListener('click',e=>{
  const rm=e.target.closest('[data-rm]');
  if(rm){if(rm.dataset.sure){const id=rm.dataset.rm;races=races.filter(x=>sid(x.id)!==id);lsSet();build();const c=API.creds();if(c)queued('r'+id,()=>API.req('DELETE',API.url(c,'&race='+id)))}else{rm.dataset.sure=1;rm.classList.add('sure');rm.title='Tap again to delete';rm.setAttribute('aria-label','Tap again to delete stamp');setTimeout(()=>{if(rm.isConnected){delete rm.dataset.sure;rm.classList.remove('sure');rm.title='Delete stamp';rm.setAttribute('aria-label','Delete stamp')}},3000)}return}
+ if(!VIEW&&e.target.closest('[data-realize]')){openPicker();return}
  if(!VIEW&&e.target.closest('[data-slot="new"]'))openPicker();
 });
 
@@ -761,6 +782,7 @@ function openPicker(){
   <span class="browse"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>Choose file</span>
  </label>
  <div class="tip"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.2 1 2.3h6c0-1.1.4-1.8 1-2.3A7 7 0 0 0 12 2z"/></svg><span>The PDF from your race’s email reads best. Photos work too, just keep it flat and well lit.</span></div>
+ <button type="button" class="trial-link" id="pktrial"><span>No certificate yet?</span> <b>Try a trial stamp</b><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
  <button type="button" class="pk-x" id="pkno" aria-label="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>`;
  showVeil();
  const dz=sheet().querySelector('#drop'),inp=sheet().querySelector('#cf');
@@ -769,6 +791,7 @@ function openPicker(){
  dz.addEventListener('dragleave',()=>dz.classList.remove('over'));
  dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('over');const f=e.dataTransfer.files[0];if(f)readCert(f)});
  sheet().querySelector('#pkno').onclick=closePicker;
+ sheet().querySelector('#pktrial').onclick=()=>manualForm(null,null,true);
  setTimeout(()=>inp.focus(),60);
 }
 function readingView(thumb,step){sheet().classList.remove('wide');
@@ -809,7 +832,7 @@ async function readCert(file){
  const proof=await shrink(await toBlob(img),900).catch(()=>'');
  confirmCard({race:String(out.race||'').slice(0,40),cat:String(out.category||'').slice(0,20),dist:out.distance_km!=null?String(out.distance_km).slice(0,6):'',unit:out.unit==='mi'?'mi':'km',name:String(out.name||'').slice(0,40),bib:String(out.bib||'').slice(0,10),time:String(out.time||'').slice(0,10),year:String(out.year||String(out.date||'').slice(0,4)||'').slice(0,4),problem:String(out.problem||'').slice(0,160),proof});
 }
-function findDup(d){return races.find(r=>String(r.year||'')===String(d.year)&&String(r.name||'').toLowerCase()===String(d.race).toLowerCase()&&(d.bib?String(r.bib||'')===String(d.bib):String(r.cat||'').toLowerCase()===String(d.cat).toLowerCase()))}
+function findDup(d){return races.find(r=>!isTrial(r)&&String(r.year||'')===String(d.year)&&String(r.name||'').toLowerCase()===String(d.race).toLowerCase()&&(d.bib?String(r.bib||'')===String(d.bib):String(r.cat||'').toLowerCase()===String(d.cat).toLowerCase()))}
 function flipTo(t,done){t=Math.max(0,Math.min(N()-1,t));const step=()=>{if(cur<t){flipFwd();setTimeout(step,140)}else if(cur>t){flipBack();setTimeout(step,140)}else{if(phone){focus=t===0?'R':'L';camTarget();kick()}done&&setTimeout(done,500)}};step()}
 function showExisting(r){closePicker();const i=races.indexOf(r);
  flipTo(i+2,()=>toast('Already in your passport ✓'))}
@@ -845,16 +868,17 @@ function confirmCard(rd){
  sheet().querySelectorAll('[data-u]').forEach(b=>b.onclick=e=>{e.preventDefault();draft.unit=b.dataset.u;sheet().querySelectorAll('[data-u]').forEach(x=>x.setAttribute('aria-checked',String(x===b)));render()});
  sheet().querySelector('#pkno').onclick=closePicker;
  sheet().querySelector('#pkgo').onclick=()=>{const {p,verified}=render();if(!holder&&verified&&draft.name){profile.name=draft.name.trim();saveProfile()}
+  {const nm=draft.race.trim().toLowerCase(),tr=races.filter(r=>isTrial(r)&&String(r.name||'').toLowerCase()===nm);if(tr.length){races=races.filter(r=>!tr.includes(r));lsSet();const c=API.creds();if(c)tr.forEach(r=>{const id=sid(r.id);queued('r'+id,()=>API.req('DELETE',API.url(c,'&race='+id)))})}}
   addRace({name:draft.race.trim(),cat:draft.cat.trim(),dist:draft.dist.replace(/[^0-9.]/g,''),year:draft.year,city:p.city||'',code:p.code||'RUN',icon:p.icon,ink:p.ink,course:p.course||'',verified,proof:draft.proof||'',unit:draft.unit||'km',distance:draft.dist?draft.dist.replace(/[^0-9.]/g,'')+' '+(draft.unit||'km'):'',time:draft.time.trim(),bib:draft.bib.trim(),pace:(p=>p?p+' /'+(draft.unit||'km'):'')(paceOf(draft.time,draft.dist))})};
  render();
 }
-function manualForm(pre,note){
+function manualForm(pre,note,trial){
  draft={name:'',cat:'',dist:'',year:String(new Date().getFullYear()),proof:(pre&&pre.proof)||''};
- sheet().innerHTML=`<h2 id="pkTitle">Add it yourself</h2><p class="sub">${esc(note||'Without a certificate the stamp is marked self-reported.')}</p>
+ sheet().innerHTML=(trial?`<div class="pk-kick">Trial stamp</div><h2 id="pkTitle">Try a trial stamp</h2><p class="sub">Haven’t run one yet? Pick a race and see how it looks in your passport. Trial stamps aren’t verified, and they fade away in ${TRIAL_DAYS} days. Run the race to make it stay.</p>`:`<h2 id="pkTitle">Add it yourself</h2><p class="sub">${esc(note||'Without a certificate the stamp is marked self-reported.')}</p>`)+`
  <div class="chips" id="pkp">${PRESETS.map((p,i)=>`<button type="button" data-p="${i}" aria-pressed="false">${esc(p.name.replace(' Bengaluru','').replace(' Kolkata',''))} · ${esc(p.cat)}</button>`).join('')}</div>
  <label class="f"><span>Race</span><input id="pkn" maxlength="34" placeholder="e.g. Sunday Sunrise 10K"></label>
  <div class="g3"><label class="f"><span>Category</span><input id="pkc" maxlength="16"></label><label class="f"><span>Km</span><input id="pkd" inputmode="decimal" maxlength="5"></label><label class="f"><span>Year</span><input id="pky" inputmode="numeric" maxlength="4" value="${draft.year}"></label></div>
- <div class="acts"><button type="button" class="no" id="pkno">Cancel</button><button type="button" class="go" id="pkgo">Stamp it</button></div>`;
+ <div class="acts"><button type="button" class="no" id="pkno">${trial?'Back':'Cancel'}</button><button type="button" class="go" id="pkgo">${trial?'Stamp a trial':'Stamp it'}</button></div>`;
  const sh=sheet();
  const set=()=>sh.querySelectorAll('#pkp button').forEach(b=>{const p=PRESETS[+b.dataset.p];b.setAttribute('aria-pressed',p.name===draft.name&&p.cat===draft.cat)});
  sh.querySelector('#pkp').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;const p=PRESETS[+b.dataset.p];Object.assign(draft,{name:p.name,cat:p.cat,dist:p.dist});sh.querySelector('#pkn').value=p.name;sh.querySelector('#pkc').value=p.cat;sh.querySelector('#pkd').value=p.dist;set()};
@@ -865,7 +889,10 @@ function manualForm(pre,note){
  sh.querySelector('#pkno').onclick=closePicker;
  sh.querySelector('#pkgo').onclick=()=>{if(!draft.name.trim()){sh.querySelector('#pkn').focus();return}
   const p=matchPreset(draft.name,draft.cat,draft.dist)||{icon:'shoe',ink:0,code:'RUN',course:''};
-  addRace({name:draft.name.trim(),cat:draft.cat.trim(),dist:draft.dist.replace(/[^0-9.]/g,''),year:draft.year,city:p.city||'',code:p.code||'RUN',icon:p.icon,ink:p.ink,course:p.course||'',verified:false,proof:draft.proof,distance:draft.dist?draft.dist.replace(/[^0-9.]/g,'')+' km':'',time:'',bib:'',pace:''})};
+  const o={name:draft.name.trim(),cat:draft.cat.trim(),dist:draft.dist.replace(/[^0-9.]/g,''),year:draft.year,city:p.city||'',code:p.code||'RUN',icon:p.icon,ink:p.ink,course:p.course||'',verified:false,proof:draft.proof,distance:draft.dist?draft.dist.replace(/[^0-9.]/g,'')+' km':'',time:'',bib:'',pace:''};
+  if(trial){o.trial=true;o.exp=Date.now()+TRIAL_DAYS*DAY;o.proof='';o.year=String(new Date().getFullYear())}
+  addRace(o).then(()=>{if(trial)toast('Trial stamp added. Gone in '+TRIAL_DAYS+' days, so go run it!')})};
+ if(trial){sh.querySelector('#pkno').onclick=openPicker;const yl=sh.querySelector('#pky');if(yl)yl.closest('label').remove();const g3=sh.querySelector('.g3');if(g3)g3.style.gridTemplateColumns='1fr 1fr'}
  if(!sh.querySelector('h2'))return;showVeil();setTimeout(()=>sh.querySelector('#pkp button').focus(),60);
 }
 let stamping=false,pendingBuild=false,pendingStamp=null,firstEmpty=0;
@@ -922,14 +949,14 @@ async function addRace(o){
 /* ---------------- boot ---------------- */
 let toastT=null;
 function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2200)}
-function applyRemote(d){profile={...profile,...(d.profile||{})};races=Array.isArray(d.races)?d.races:[];lsSet();if(stamping){pendingBuild=true;return}if(!$('#veil').classList.contains('on'))build()}
+function applyRemote(d){profile={...profile,...(d.profile||{})};races=Array.isArray(d.races)?d.races:[];purgeTrials();lsSet();if(stamping){pendingBuild=true;return}if(!$('#veil').classList.contains('on'))build()}
 if(VIEW){
  document.body.classList.add('view');
  $('#shr').hidden=true;$('#mine').hidden=false;$('#viewtag').hidden=false;
  const mine=API.creds();if(mine&&mine.id===VIEW){$('#mine').textContent='Edit my passport';$('#viewname').textContent='This is what others see'}
  $('#hint').textContent='drag a page to turn it · view only';
 }
-lsGet();build();size();
+lsGet();purgeTrials();build();size();
 addEventListener('resize',()=>{clearTimeout(window._r);window._r=setTimeout(size,100)});
 (async()=>{
  if(VIEW){

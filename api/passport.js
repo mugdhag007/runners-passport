@@ -28,7 +28,7 @@ module.exports = async (req, res) => {
       if (!p) return L.send(res, 404, { error: 'not_found' });
       const profile = { ...(p.profile || {}) };
       if (!ok) delete profile.blood; // blood group never leaves for viewers
-      const races = (await L.db.listRaces(id)).sort((a, b) => (a.created || 0) - (b.created || 0));
+      const races = (await L.db.listRaces(id)).filter(L.live).sort((a, b) => (a.created || 0) - (b.created || 0));
       return L.send(res, 200, { id, owner: ok, profile, races });
     }
 
