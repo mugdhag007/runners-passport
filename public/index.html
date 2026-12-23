@@ -283,6 +283,7 @@ a.cbtn{text-decoration:none}
 
 /* hand-added stamps */
 .slot.is-trial .stamp{opacity:var(--fade,1);filter:grayscale(.45)}
+.unitin{position:relative;display:block}.unitin input{width:100%;box-sizing:border-box;padding-right:44px}.unitin em{position:absolute;right:14px;top:50%;transform:translateY(-50%);font:600 14px Archivo,sans-serif;font-style:normal;color:#8b8277;pointer-events:none}
 .seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .seg button{min-height:44px;border:1.5px solid #e7e0d7;background:#fff;border-radius:10px;font:600 14px Archivo,sans-serif;color:#1b1b1d;cursor:pointer;transition:background .15s,border-color .15s}
 .seg button:hover{border-color:#cfc4b6}
@@ -871,21 +872,22 @@ function confirmCard(rd){
   addRace({name:draft.race.trim(),cat:draft.cat.trim(),dist:draft.dist.replace(/[^0-9.]/g,''),year:draft.year,city:p.city||'',code:p.code||'RUN',icon:p.icon,ink:p.ink,course:p.course||'',verified,proof:draft.proof||'',unit:draft.unit||'km',distance:draft.dist?draft.dist.replace(/[^0-9.]/g,'')+' '+(draft.unit||'km'):'',time:draft.time.trim(),bib:draft.bib.trim(),pace:(p=>p?p+' /'+(draft.unit||'km'):'')(paceOf(draft.time,draft.dist))})};
  render();
 }
-const HAND_D=[['5K','5','5K'],['10K','10','10K'],['Half','21.1','Half Marathon'],['Full','42.2','Full Marathon']];
 function handForm(){
- const d={name:'',i:-1};
+ const d={name:''};
  sheet().innerHTML=`<div class="pk-kick">New stamp · ${String(races.length+1).padStart(2,'0')}</div><h2 id="pkTitle">Add a race by hand</h2><p class="sub">No certificate? You can still try it. Stamps added by hand aren’t verified, and they fade away in ${TRIAL_DAYS} days.</p>
  <label class="f"><span>Race name</span><input id="hn" maxlength="34" placeholder="e.g. Sunday Sunrise Run" autocomplete="off"></label>
- <div class="f"><span id="hdl">Distance</span><div class="seg" role="group" aria-labelledby="hdl">${HAND_D.map((x,i)=>`<button type="button" data-i="${i}" aria-pressed="false">${x[0]}</button>`).join('')}</div></div>
+ <label class="f"><span>Distance</span><span class="unitin"><input id="hd" inputmode="decimal" maxlength="6" placeholder="e.g. 15" autocomplete="off"><em>km</em></span></label>
  <div class="acts hand"><button type="button" class="go" id="hgo">Stamp it</button></div>
  <button type="button" class="pk-x" id="pkno" aria-label="Back"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>`;
  const sh=sheet(),nm=sh.querySelector('#hn'),go=sh.querySelector('#hgo');
- const upd=()=>{go.disabled=!(d.name.trim()&&d.i>=0)};upd();
+ const km=()=>{const v=parseFloat(String(sh.querySelector('#hd').value).replace(',','.'));return v>0&&v<1000?+v.toFixed(2):0};
+ const upd=()=>{go.disabled=!(d.name.trim()&&km())};upd();
  nm.oninput=()=>{d.name=nm.value;upd()};
- sh.querySelector('.seg').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;d.i=+b.dataset.i;sh.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));upd()};
+ sh.querySelector('#hd').oninput=e=>{e.target.value=e.target.value.replace(/[^0-9.,]/g,'');upd()};
+ sh.querySelectorAll('#hn,#hd').forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter')go.click()}));
  sh.querySelector('#pkno').onclick=openPicker;
- go.onclick=()=>{if(go.disabled)return;const [,km,cat]=HAND_D[d.i];const p=matchPreset(d.name,cat,km)||{icon:'shoe',ink:0,code:'RUN',course:''};
-  addRace({name:d.name.trim(),cat,dist:km,year:String(new Date().getFullYear()),city:p.city||'',code:p.code||'RUN',icon:p.icon,ink:p.ink,course:p.course||'',verified:false,trial:true,exp:Date.now()+TRIAL_DAYS*DAY,distance:km+' km',time:'',bib:'',pace:''}).then(()=>toast('Added by hand. It fades in '+TRIAL_DAYS+' days.'))};
+ go.onclick=()=>{if(go.disabled)return;const k=km(),cat=k>42.4?'Ultra':Math.abs(k-42.2)<.4?'Full Marathon':Math.abs(k-21.1)<.3?'Half Marathon':String(k)+'K';const p=matchPreset(d.name,cat,String(k))||{icon:'shoe',ink:0,code:'RUN',course:''};
+  addRace({name:d.name.trim(),cat,dist:String(k),year:String(new Date().getFullYear()),city:p.city||'',code:p.code||'RUN',icon:p.icon,ink:p.ink,course:p.course||'',verified:false,trial:true,exp:Date.now()+TRIAL_DAYS*DAY,distance:k+' km',time:'',bib:'',pace:''}).then(()=>toast('Added by hand. It fades in '+TRIAL_DAYS+' days.'))};
  setTimeout(()=>nm.focus(),60)}
 function manualForm(pre,note,trial){
  draft={name:'',cat:'',dist:'',year:String(new Date().getFullYear()),proof:(pre&&pre.proof)||''};
